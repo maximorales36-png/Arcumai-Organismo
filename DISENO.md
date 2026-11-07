@@ -20,7 +20,7 @@ Una instalación musical jugable para el arcumai. Un espacio oscuro donde flotan
 1. **Un gesto, consecuencias globales.** Cada acción debe repercutir más allá del elemento que se toca.
 2. **El tiempo se ve.** La distancia entre nodos es duración. Se tiene que poder entender mirando, con el sonido apagado.
 3. **Descubrir, no explicar.** Toda entrada produce una respuesta visible y audible en menos de 1 segundo. Un botón nunca "no hace nada": si la acción es imposible, hay una respuesta de rechazo (ver ESPECIFICACION, R-31).
-4. **Siempre consonante.** Cualquier combinación de notas suena bien (escala fija por sesión). No hay forma de "hacerlo mal".
+4. **Siempre consonante.** Cualquier combinación de notas suena bien (tonalidad fija por sesión y colores compatibles). No hay forma de "hacerlo mal".
 5. **Poco y claro.** Cuatro botones y un joystick, verbos fijos. Si una regla necesita explicación, se simplifica la regla.
 
 ## 4. Entidades
@@ -41,7 +41,7 @@ Una instalación musical jugable para el arcumai. Un espacio oscuro donde flotan
 - El organismo respira: los nodos oscilan apenas en forma cosmética (esta oscilación **no** entra en el modelo ni altera tiempos).
 - El tamaño crece con N (más pulsos = organismo más grande).
 - La cantidad de nodos se lee contando los bulbos.
-- Cada organismo tiene un color propio (matiz) según su familia de sonido.
+- Cada organismo tiene un matiz visual propio según su familia de sonido. El color pentatónico (R-24) es otra cosa: define las notas, no el matiz.
 
 ### 5.2 Cómo se entiende la circulación del pulso (sin formas geométricas)
 
@@ -66,7 +66,7 @@ Criterio de éxito `[OJO]`: con el sonido apagado, una persona que nunca vio el 
 - **Familias de sonido:** cada organismo pertenece a una familia (3 al inicio, con 4 variantes cada una: nota, cross-stick, bombo y silencio). Maxi aporta las muestras; hasta entonces se usan placeholders sintetizados.
 - **Altura (nota):** depende de la altura vertical del nodo dentro del organismo, cuantizada a una escala. Más arriba = más agudo. Las percusiones (cross-stick y bombo) suenan a altura fija; el silencio mutea el nodo.
 - **Registro:** más pulsos = organismo más grande = registro más grave. Esto además separa las capas en la mezcla.
-- **Escala y tónica:** la escala es siempre la pentatónica menor; la tónica se sortea al iniciar la sesión y no cambia durante la sesión.
+- **Tonalidad y color:** cada sesión sortea una tonalidad madre mayor. Cada organismo recibe uno de cinco colores pentatónicos compatibles (por ejemplo, en Do mayor: Do mayor, Re menor, Mi menor, Sol mayor y La menor), distinto de los demás organismos vivos. La tonalidad no cambia durante la sesión.
 - **Mezcla por foco:** en Micro, el organismo enfocado suena completo y los demás quedan atrás (menos volumen, más oscuros). En Macro todos suenan por igual. La distancia visual es distancia sonora.
 
 ## 7. Controles
@@ -102,7 +102,7 @@ Con B2 mantenido (sembrando), presionar B4 cancela la siembra.
 1. **Estado inicial:** vista Micro, un organismo (N=4) ya vivo y sonando con una sola familia. No hay pantalla de título ni instrucciones.
 2. La persona juega. No hay fin: la sesión termina cuando se va.
 3. **Reinicio por inactividad:** tras 90 s sin ninguna entrada, el juego se reinicia al estado inicial con un fundido. Mientras tanto la música sigue sonando (es una instalación).
-4. Cada sesión sortea de nuevo la tónica; la escala es siempre la pentatónica menor.
+4. Cada sesión sortea de nuevo la tonalidad madre; los organismos reciben colores pentatónicos compatibles.
 
 ## 9. Decisiones
 
@@ -151,11 +151,11 @@ Con B2 mantenido (sembrando), presionar B4 cancela la siembra.
 - Los tests de geometría usan tolerancia de 1e-3: `Vector2` es float de 32 bits y normalizar deja ~2e-5 de error, que no es violar la regla.
 
 **2026-11-04 (M3)**
-- Escala y tónica se sortean una vez por sesión con el RNG de la sesión (R-24) y viajan a `PitchMapping` como parámetros: el mapeo no guarda estado ni conoce escenas.
-- `PitchMapping` reproduce la fórmula de R-23 tal cual. Con la tónica sumada sobre `BASE_MIDI(n)`, el extremo superior (n=2, tónica 11, grado 7) llega a midi 93; el extremo inferior (n=8, tónica 0, grado 0) a midi 36. El registro por N se evalúa a oído en V-06.
+- La tonalidad madre se sortea una vez por sesión con el RNG de la sesión y los colores se reparten entre los organismos vivos (R-24). `PitchMapping` recibe la escala y la raíz del color como parámetros: el mapeo no guarda estado ni conoce escenas.
+- `PitchMapping` reproduce la fórmula de R-23 tal cual. `BASE_MIDI(n)` solo cambia de octava (C4, C3, C2) para no sacar a ningún organismo de la tonalidad madre; con la raíz del color sumada, el extremo superior (n=2, raíz 11, grado 7) llega a midi 88 y el inferior (n=8, raíz 0, grado 0) a midi 36. El registro por N se evalúa a oído en V-06.
 - `VoiceAllocator` (política pura, testeable headless) está separado de `VoicePool` (Node con los `AudioStreamPlayer`). T-14 testea la política, que es donde vive la regla de R-29.
 - Los placeholders de R-25 se generan con `tools/generate_placeholders.gd` y se versionan en `audio/placeholder/` con el nombre `family_<familia>_<variante>.wav`. Las muestras reales irán en `audio/<familia>/<variante>.wav`.
-- La escena de depuración usa una semilla fija (`DEV_SEED`) para que la geometría, la escala y la tónica sean las mismas en cada arranque. La vista dibuja puntos y hifas sin animación: el pulso y el flash son de M4.
+- La escena de depuración usa una semilla fija (`DEV_SEED`) para que la geometría, la tonalidad y los colores sean los mismos en cada arranque. La vista dibuja puntos y hifas sin animación: el pulso y el flash son de M4.
 
 **2026-11-04 (M4)**
 - R-21 se implementa como `OrganismModel.pulse_at(phi_f)`: lectura pura de `S`, `t`, `origin` y el ciclo, sin nodos ni efectos. Devuelve la hifa en curso y el progreso `u`; T-19 lo verifica en todo el ciclo, incluida la fracción de tick, y contra los disparos reales.
@@ -220,7 +220,7 @@ Con B2 mantenido (sembrando), presionar B4 cancela la siembra.
 
 **2026-11-05 (M9)**
 - El estado inicial de una sesión es un organismo `N_DEFAULT` de la familia 0 en Micro, ya sonando y sin puentes. La escena arranca con la cámara ya en Micro (`_zoom = 1`) y el modo de input en Micro.
-- Cada sesión sortea escala y tónica con una semilla nueva (`Time.get_ticks_usec()`): la instalación no repite la misma pieza. No se usa el RNG global; el `RandomNumberGenerator` se inyecta igual que en el resto del núcleo.
+- Cada sesión sortea la tonalidad madre y los colores con una semilla nueva (`Time.get_ticks_usec()`): la instalación no repite la misma pieza. No se usa el RNG global; el `RandomNumberGenerator` se inyecta igual que en el resto del núcleo.
 - R-37 vive en `SessionReset` (`RefCounted`): acumula tiempo sin entrada y dispara un fundido de 2 s. Avisa `reset_due` en el punto negro (1 s) para reconstruir el mundo mientras la pantalla está tapada; a los 2 s el velo vuelve a transparente. El reloj no se detiene.
 - El reinicio crea un `World` nuevo con el tick actual (para anclar bien el organismo), reconecta las señales, reusa la vista de puentes y descarta las vistas y buses anteriores. Vuelve a Micro con un solo organismo.
 - Una entrada sostenida (joystick inclinado o botón apretado) cuenta como actividad: `InputRouter.is_any_active()` evita que la instalación se reinicie mientras alguien interactúa sin generar flancos nuevos.
@@ -265,6 +265,12 @@ Con B2 mantenido (sembrando), presionar B4 cancela la siembra.
 - La escala deja de sortearse entre tres: toda la instalación usa la pentatónica menor (0, 3, 5, 7, 10). La tónica se sigue sorteando por sesión.
 - Los placeholders se regeneran con 4 variantes por familia (`tools/generate_placeholders.gd`); la variante 3 se escribe en silencio a propósito.
 - `ESPECIFICACION.md` queda actualizada con los cambios de esta tanda y de la anterior: `MAX_ORGANISMS` (5), `N_SPAWN`, `SPAWN_HOLD_MS` (1200), `SPAWN_COOLDOWN_S` (5), `DISSOLVE_HOLD_MS` (600), `BRIGHTNESS_DEFAULT` (0.8), R-24, R-25, R-33, T-17, T-23 y T-24.
+
+**2026-11-07 (tonalidad madre y colores pentatónicos)**
+- Se corrige el choque de escalas: `BASE_MIDI(n)` ahora cambia solo por octavas enteras (n=2..4 C4, n=5..7 C3, n=8 C2). Antes la interpolación por semitonos hacía que dos organismos con distinto n cayeran en tonalidades distintas (por ejemplo, Mi menor pentatónica contra Sol♯ menor pentatónica).
+- Cada sesión sortea una tonalidad madre mayor. Cada organismo recibe uno de cinco colores pentatónicos compatibles (grados 1.º, 2.º, 3.º, 5.º y 6.º de la madre), distinto del de los demás organismos vivos; al disolverse, el color queda libre.
+- El overlay muestra `tonalidad: Do mayor   color: Mi pentatónica menor` en vez de la tónica global.
+- `ESPECIFICACION.md` queda actualizada: `BASE_MIDI(n)`, R-23, R-24, R-37, T-13, T-25 y V-05.
 
 ## 10. Fuera de alcance v1
 

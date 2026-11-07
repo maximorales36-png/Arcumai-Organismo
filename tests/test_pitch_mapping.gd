@@ -1,6 +1,7 @@
 # Tests del mapeo de altura a nota (R-23): T-13.
-# Recorre todas las combinaciones de n, escala y tónica y comprueba rango MIDI,
-# pertenencia a la escala y monotonía del grado respecto de la altura.
+# Recorre todas las combinaciones de n, tonalidad madre y color pentatónico y
+# comprueba rango MIDI, pertenencia al color y monotonía del grado respecto de
+# la altura.
 # Contrato: `extends RefCounted` con `run() -> Array[Dictionary]`.
 
 extends RefCounted
@@ -20,12 +21,12 @@ func _t13() -> Dictionary:
 	problem = _monotonic_violation()
 	if problem != "":
 		return _fail(problem)
-	return _ok("T-13", "midi en [24, 96] y dentro de la escala; el grado nunca baja al subir el nodo")
+	return _ok("T-13", "midi en [24, 96] y dentro del color; el grado nunca baja al subir el nodo")
 
 
-# Para todo n y tónica, la nota queda en [24, 96] y pertenece a la escala
-# única. Se prueban los bordes del radio y las alturas reales de organismos
-# generados, porque el borde es donde el clamp de R-23 puede fallar.
+# Para todo n, tonalidad madre y color, la nota queda en [24, 96] y pertenece
+# al color del organismo. Se prueban los bordes del radio y las alturas reales
+# de organismos generados, porque el borde es donde el clamp de R-23 puede fallar.
 func _range_and_scale_violation() -> String:
 	for n in range(Config.N_MIN, Config.N_MAX + 1):
 		var radius := Config.r_max(n)
@@ -35,15 +36,22 @@ func _range_and_scale_violation() -> String:
 			for position in model.nodes:
 				heights.append(position.y)
 
-		var scale: Array = Config.SCALE
-		for tonic in 12:
-			for y_local in heights:
-				var midi := PitchMapping.midi_for_node(y_local, n, scale, tonic)
-				if midi < MIDI_MIN or midi > MIDI_MAX:
-					return "n=%d escala=%s tónica=%d y=%.1f dio midi %d" % [n, Config.SCALE_NAME, tonic, y_local, midi]
-				var semitones := midi - Config.base_midi(n) - tonic
-				if not scale.has(posmod(semitones, 12)):
-					return "n=%d escala=%s tónica=%d dio midi %d, fuera de la escala" % [n, Config.SCALE_NAME, tonic, midi]
+		for parent_tonic in 12:
+			var palette := ScalePalette.new(parent_tonic)
+			for color in ScalePalette.COLOR_COUNT:
+				var scale: Array = palette.scale_for(color)
+				var root := palette.root_for(color)
+				for y_local in heights:
+					var midi := PitchMapping.midi_for_node(y_local, n, scale, root)
+					if midi < MIDI_MIN or midi > MIDI_MAX:
+						return "n=%d %s / %s y=%.1f dio midi %d" % [
+							n, palette.parent_name(), palette.color_name(color), y_local, midi
+						]
+					var semitones := midi - Config.base_midi(n) - root
+					if not scale.has(posmod(semitones, 12)):
+						return "n=%d %s / %s dio midi %d, fuera del color" % [
+							n, palette.parent_name(), palette.color_name(color), midi
+						]
 	return ""
 
 
@@ -52,17 +60,16 @@ func _range_and_scale_violation() -> String:
 func _monotonic_violation() -> String:
 	for n in range(Config.N_MIN, Config.N_MAX + 1):
 		var radius := Config.r_max(n)
-		for tonic in 12:
-			var previous := -1
-			for step in 101:
-				# De +radius (abajo) a -radius (arriba).
-				var y_local := radius - 2.0 * radius * step / 100.0
-				var degree := PitchMapping.degree_for_height(y_local, n)
-				if degree < 0 or degree >= Config.PITCH_SPAN_DEGREES:
-					return "el grado %d quedó fuera de [0, %d]" % [degree, Config.PITCH_SPAN_DEGREES - 1]
-				if degree < previous:
-					return "n=%d escala=%s: subir el nodo bajó el grado de %d a %d" % [n, Config.SCALE_NAME, previous, degree]
-				previous = degree
+		var previous := -1
+		for step in 101:
+			# De +radius (abajo) a -radius (arriba).
+			var y_local := radius - 2.0 * radius * step / 100.0
+			var degree := PitchMapping.degree_for_height(y_local, n)
+			if degree < 0 or degree >= Config.PITCH_SPAN_DEGREES:
+				return "el grado %d quedó fuera de [0, %d]" % [degree, Config.PITCH_SPAN_DEGREES - 1]
+			if degree < previous:
+				return "n=%d: subir el nodo bajó el grado de %d a %d" % [n, previous, degree]
+			previous = degree
 	return ""
 
 

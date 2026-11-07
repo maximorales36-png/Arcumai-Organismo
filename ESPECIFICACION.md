@@ -28,7 +28,7 @@ Valores iniciales. Los marcados *ajustable* se afinan a oído o a ojo, sin tocar
 | `FAMILY_COUNT` / `VARIANT_COUNT` | 3 / 4 | familias de sonido y variantes por familia |
 | `VARIANT_PITCHED` / `VARIANT_CROSS_STICK` / `VARIANT_KICK` / `VARIANT_SILENCE` | 0 / 1 / 2 / 3 | variantes de un nodo (R-25) |
 | `PITCH_SPAN_DEGREES` | 8 | grados de escala por organismo |
-| `BASE_MIDI(n)` | `round(lerp(60, 36, (n - 2) / 6))` | registro por N; más pulsos = más grave |
+| `BASE_MIDI(n)` | `60 - 12 * floor((n - 2) / 3)` | registro por N: n=2..4 C4, n=5..7 C3, n=8 C2 |
 | `SAMPLE_ROOT_MIDI` | 60 | la variante `nota` está grabada en C4 |
 | `DRAG_SPEED` | 180 | unidades/s a joystick completo |
 | `NAV_REPEAT_FIRST_MS` / `NAV_REPEAT_MS` | 350 / 200 | auto-repetición de selección |
@@ -47,12 +47,27 @@ Valores iniciales. Los marcados *ajustable* se afinan a oído o a ojo, sin tocar
 | `DRIFT_MAX_SPEED` | 6 | unidades de mundo/s |
 | `MACRO_ORG_SCALE` | 0.3 | escala de dibujo en Macro |
 
-Escala única (semitonos desde la tónica). Todas las notas de todos los
-organismos salen de acá; la tónica se sortea por sesión:
+Tonalidad madre (semitonos desde su tónica). Se sortea por sesión y todas las
+notas de todos los organismos salen de ella:
 
 | Escala | Notas |
 |---|---|
-| Pentatónica menor | 0, 3, 5, 7, 10 |
+| Mayor | 0, 2, 4, 5, 7, 9, 11 |
+
+Colores pentatónicos compatibles (R-24). Cada organismo recibe uno distinto de
+los demás organismos vivos. La raíz de cada color es un grado de la madre y los
+intervalos son relativos a esa raíz:
+
+| Color | Grado de la madre | Tipo | Intervalos desde la raíz |
+|---|---|---|---|
+| 1 | 1.º | mayor | 0, 2, 4, 7, 9 |
+| 2 | 2.º | menor | 0, 3, 5, 7, 10 |
+| 3 | 3.º | menor | 0, 3, 5, 7, 10 |
+| 4 | 5.º | mayor | 0, 2, 4, 7, 9 |
+| 5 | 6.º | menor | 0, 3, 5, 7, 10 |
+
+Ejemplo en Do mayor: Do pentatónica mayor, Re pentatónica menor, Mi pentatónica
+menor, Sol pentatónica mayor y La pentatónica menor.
 
 ## 2. Reloj maestro
 
@@ -102,8 +117,8 @@ Clase `OrganismModel` (`RefCounted`). No conoce nodos de escena ni sonido: emite
 
 ## 4. Sonido
 
-- **R-23** **Altura.** `h = clamp(-(y_local / R_MAX(n)), -1, 1)` (arriba = positivo). `grado = round((h + 1) / 2 * (PITCH_SPAN_DEGREES - 1))`. `semitonos(grado) = 12 * (grado div len(escala)) + escala[grado mod len(escala)]`. `midi = BASE_MIDI(n) + tónica + semitonos(grado)`. `pitch_scale = 2 ^ ((midi - SAMPLE_ROOT_MIDI) / 12)`.
-- **R-24** **Escala y tónica.** La escala es siempre la pentatónica menor (0, 3, 5, 7, 10). La tónica se sortea entera entre 0 y 11 al iniciar la sesión y no cambia durante la sesión.
+- **R-23** **Altura.** `h = clamp(-(y_local / R_MAX(n)), -1, 1)` (arriba = positivo). `grado = round((h + 1) / 2 * (PITCH_SPAN_DEGREES - 1))`. `semitonos(grado) = 12 * (grado div len(escala)) + escala[grado mod len(escala)]`. `midi = BASE_MIDI(n) + raíz_del_color + semitonos(grado)`. `BASE_MIDI(n)` solo cambia de octava. `pitch_scale = 2 ^ ((midi - SAMPLE_ROOT_MIDI) / 12)`.
+- **R-24** **Tonalidad madre y colores.** La sesión sortea una tonalidad madre mayor (tónica entera entre 0 y 11) al iniciar y no cambia durante la sesión. Cada organismo recibe uno de los cinco colores pentatónicos de la tabla de la sección 1, distinto del de todos los organismos vivos; al disolverse, su color queda libre. La raíz de cada color es `(tónica de la madre + grado) mod 12`; sus notas, transportadas a la madre, pertenecen siempre a la escala mayor.
 - **R-25** **Familias y variantes.** 3 familias con 4 variantes cada una, en `res://audio/<familia>/<variante>.wav`; la variante `nota` está grabada en C4. Un organismo nuevo recibe la familia siguiente en rotación; cada nodo tiene una variante (empieza en `VARIANT_PITCHED`). B2 en Micro cicla la variante del nodo seleccionado en el orden `nota → cross-stick → bombo → silencio`. La variante `nota` se afina con R-23; `cross-stick` y `bombo` suenan a altura fija; `silencio` no gasta voz y solo deja el flash visual. Hasta que Maxi aporte las muestras, el agente genera placeholders sintetizados por script y los guarda en `res://audio/placeholder/`.
 - **R-26** **Brillo.** Cada organismo tiene `brillo` (0 a 1, `BRIGHTNESS_DEFAULT`). Su bus de audio lleva un filtro pasabajos con `cutoff_hz = 800 * 20 ^ brillo` (800 Hz a 16 kHz). El brillo no se resetea al cambiar de vista. El mismo valor se usa en la vista: bajarlo apaga el dibujo del organismo y subirlo por encima de 0.75 abre el halo.
 - **R-29** **Voces.** Un pool de `VOICE_CAP` reproductores. Si todos están ocupados, se roba la voz más antigua. Cada disparo (nodo o eco) usa una voz.
@@ -127,7 +142,7 @@ Clase `OrganismModel` (`RefCounted`). No conoce nodos de escena ni sonido: emite
 - **R-34** **Disolver (Macro, B4).** Al apretar B4, el organismo seleccionado empieza a desvanecerse; si se mantiene `DISSOLVE_HOLD_MS`, se elimina; si se suelta antes, se recupera con animación. No se puede disolver el último. Mientras se mantiene B4, la vista muestra «borrando» abajo al centro con el color del organismo.
 - **R-35** **Brillo (Micro, B3 mantenido).** Joystick arriba/abajo ajusta `brillo` a `BRIGHTNESS_SPEED` por segundo, recortado a `[0, 1]`.
 - **R-36** **Mezcla por foco.** Cada organismo tiene su propio bus de audio. En Micro: el organismo enfocado en 0 dB y con su `cutoff` propio; los demás en `FOCUS_OTHERS_DB` y con el `cutoff` menor entre el propio y `FOCUS_OTHERS_LPF_HZ`. En Macro: todos en 0 dB y con su `cutoff` propio. Las transiciones duran `FOCUS_FADE_S`.
-- **R-37** **Reinicio por inactividad.** Si pasan `INACTIVITY_RESET_S` sin ninguna entrada, fundido de 2 s y vuelta al estado inicial: un organismo (`N_DEFAULT`, familia 0) en Micro, sin puentes, con escala y tónica sorteadas de nuevo. El reloj no se detiene.
+- **R-37** **Reinicio por inactividad.** Si pasan `INACTIVITY_RESET_S` sin ninguna entrada, fundido de 2 s y vuelta al estado inicial: un organismo (`N_DEFAULT`, familia 0) en Micro, sin puentes, con tonalidad madre y colores sorteados de nuevo. El reloj no se detiene.
 - **R-38** **Mundo y deriva.** Los organismos se desplazan por una caminata aleatoria lenta (`DRIFT_MAX_SPEED`) dentro de `WORLD_SIZE`, manteniendo `MIN_ORG_DISTANCE`. La deriva **no** afecta el modelo temporal ni el audio; sí actualiza las posiciones usadas para vecindad y para dibujar los puentes.
 
 ## 7. Tests headless
@@ -148,7 +163,7 @@ Se ejecutan con `godot --headless --script res://tests/run_tests.gd`. Semilla fi
 | T-10 | R-19 | `set_origin` conserva el multiconjunto de diferencias entre disparos consecutivos del ciclo (es una rotación) y el período `C` |
 | T-11 | R-27 | Un disparo no-eco de `s` produce exactamente un eco en `d` a `T + BRIDGE_DELAY_TICKS`; el eco no encola otros ecos |
 | T-12 | R-27/R-28 | Disolver un organismo descarta ecos pendientes sin error; los topes (`MAX_BRIDGES`, `MAX_ORGANISMS`) se respetan |
-| T-13 | R-23 | Para todo `n` y tónica: `midi` dentro de `[24, 96]`; las notas pertenecen a la escala única; el grado es monótono no decreciente respecto de la altura del nodo |
+| T-13 | R-23 | Para todo `n`, tonalidad madre y color: `midi` dentro de `[24, 96]`; las notas pertenecen al color del organismo; el grado es monótono no decreciente respecto de la altura del nodo |
 | T-14 | R-29 | Nunca hay más de `VOICE_CAP` voces activas; el robo toma la más antigua |
 | T-15 | R-02 | Con deltas irregulares (incluido uno de varios ticks), el total de ticks emitidos `== floor(tiempo_total / TICK_SEC)` y llegan en orden |
 | T-16 | R-30 | Selección por vecindad: casos con 0, 1 y varios candidatos, límite de 60°, gana el más cercano y todos alcanzables |
@@ -159,6 +174,7 @@ Se ejecutan con `godot --headless --script res://tests/run_tests.gd`. Semilla fi
 | T-22 | R-37 | Reinicio por inactividad: umbral de `INACTIVITY_RESET_S`, fundido de 2 s con el reset en el punto negro, cancelación por entrada y reinicio de la cuenta |
 | T-23 | R-33 | Carga de siembra: soltar antes de `SPAWN_HOLD_MS` cancela; durante `SPAWN_COOLDOWN_S` B2 ajusta `n` en vez de crear; al terminar el enfriamiento con B2 apretado arranca la carga |
 | T-24 | R-25 | B2 en Micro recorre nota, cross-stick, bombo y silencio; el silencio es una variante válida |
+| T-25 | R-24 | Para toda tonalidad madre y color, las notas (intervalos y MIDI absoluto) pertenecen a la escala mayor; los colores se reparten sin repetirse entre organismos vivos y se liberan al disolver |
 
 ## 8. Verificaciones manuales
 
@@ -168,7 +184,7 @@ Se ejecutan con `godot --headless --script res://tests/run_tests.gd`. Semilla fi
 | V-02 | `[OJO]` | Los organismos no se leen como polígonos regulares; se lee cuántos nodos tiene cada uno |
 | V-03 | `[OJO]` | La transición Macro/Micro no marea ni desorienta; se entiende qué organismo se enfoca |
 | V-04 | `[OÍDO]` | Metrónomo/ciclos estables durante 3 minutos, sin deriva audible (R-03) |
-| V-05 | `[OÍDO]` | La escala única (pentatónica menor) suena consonante con cualquier combinación de notas |
+| V-05 | `[OÍDO]` | La tonalidad madre y los cinco colores pentatónicos suenan consonantes con cualquier combinación de notas |
 | V-06 | `[OÍDO]` | El registro por N separa bien las capas; N=2 no resulta chillón ni N=8 embarrado |
 | V-07 | `[OÍDO]` | Arrastrar un nodo cambia el ritmo interno de forma perceptible y agradable, sin saltos molestos |
 | V-08 | `[OÍDO]` | El cambio de origen inmediato (R-19) se siente bien |

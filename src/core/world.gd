@@ -1,5 +1,6 @@
-# Reglas del mundo Macro (R-30, R-31, R-33, R-34, R-38): mantiene la lista de
-# organismos, la selección por vecindad, la siembra con n en vivo, la disolución
+# Reglas del mundo Macro (R-24, R-30, R-31, R-33, R-34, R-38): mantiene la lista
+# de organismos, la tonalidad madre de la sesión, el reparto de colores
+# pentatónicos, la selección por vecindad, la siembra con n en vivo, la disolución
 # y la deriva cosmética. No conoce escenas ni audio: emite señales para que la
 # vista y el sonido se actualicen. Recibe el RNG de la sesión y el tick actual
 # por set_tick().
@@ -21,6 +22,8 @@ const SPAWN_CANDIDATES := 20
 
 var organisms: Array[OrganismState] = []
 var selected: int = 0
+# R-24: tonalidad madre de la sesión y colores pentatónicos disponibles.
+var palette: ScalePalette
 # R-27/R-28: puentes dirigidos y su cola de ecos. La vista los lee para dibujar.
 var bridges := BridgeNetwork.new()
 
@@ -43,6 +46,9 @@ var _connecting := false
 
 func _init(rng: RandomNumberGenerator) -> void:
 	_rng = rng
+	# R-24: la tonalidad madre se sortea una vez por sesión; los colores se
+	# reparten entre los organismos vivos.
+	palette = ScalePalette.random(rng)
 
 
 # El reloj es la única fuente de tiempo musical; el mundo solo necesita el tick
@@ -137,6 +143,9 @@ func add_organism(node_count: int, at: Vector2 = Vector2.INF) -> OrganismState:
 	_next_id += 1
 	organism.family = _next_family
 	_next_family = (_next_family + 1) % Config.FAMILY_COUNT
+	organism.color = _take_color()
+	organism.color_tonic = palette.root_for(organism.color)
+	organism.color_scale = palette.scale_for(organism.color)
 	organism.model = OrganismModel.new(organism.id, node_count, _tick, _rng)
 	organism.session = MicroSession.new(organism.model)
 	organism.position = at if at != Vector2.INF else pick_position(_positions(), _rng)
@@ -144,6 +153,23 @@ func add_organism(node_count: int, at: Vector2 = Vector2.INF) -> OrganismState:
 	organisms.append(organism)
 	organism_added.emit(organism)
 	return organism
+
+
+# R-24: el organismo nuevo recibe al azar uno de los colores que no estén
+# usando los organismos vivos. Al disolverse, su color vuelve a quedar libre.
+func _take_color() -> int:
+	var used := {}
+	for organism in organisms:
+		used[organism.color] = true
+	var free: Array[int] = []
+	for color in ScalePalette.COLOR_COUNT:
+		if not used.has(color):
+			free.append(color)
+	# No debería quedar vacío: MAX_ORGANISMS es igual a COLOR_COUNT y R-33
+	# rechaza la siembra cuando el mundo está lleno.
+	if free.is_empty():
+		return 0
+	return free[_rng.randi_range(0, free.size() - 1)]
 
 
 func select(index: int) -> void:

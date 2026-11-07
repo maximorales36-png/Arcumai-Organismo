@@ -45,7 +45,7 @@ text = "beat: 0"
 [node name="ScaleLabel" type="Label" parent="Overlay" unique_id=1625941192]
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
-text = "escala: 0   tónica: 0"
+text = "tonalidad: —   color: —"
 
 [node name="WorldLabel" type="Label" parent="Overlay" unique_id=1039159421]
 visible = false

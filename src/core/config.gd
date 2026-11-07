@@ -73,11 +73,11 @@ const ZOOM_TIME_S := 0.5
 const BRIGHTNESS_DEFAULT := 0.8
 const BRIGHTNESS_SPEED := 0.8
 
-# Escala única de la instalación (R-24): todas las notas de todos los
-# organismos salen de acá. La tónica se sortea por sesión para que cada
-# función tenga otra altura, pero el modo es siempre el mismo.
-const SCALE := [0, 3, 5, 7, 10]
-const SCALE_NAME := "pentatónica menor"
+# Tonalidad madre de la sesión (R-24): escala mayor sobre la que se eligen los
+# cinco colores pentatónicos. La tónica de la madre se sortea por sesión.
+const MAJOR_SCALE := [0, 2, 4, 5, 7, 9, 11]
+# Nombres de las 12 clases de altura, en sostenidos, para el overlay.
+const NOTE_NAMES := ["Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"]
 
 # Único listado de acciones de input: la escena de depuración y el router
 # leen de acá para no repetir strings.
@@ -102,15 +102,21 @@ static func r_max(n: int) -> float:
 	return 100.0 + 15.0 * (n - 2)
 
 
-# Registro por cantidad de pulsos: más pulsos = más grave (BASE_MIDI(n)).
+# Registro por cantidad de pulsos (BASE_MIDI(n)). Cambia por octavas enteras
+# para no sacar a cada organismo de la tonalidad madre: n=2..4 C4, n=5..7 C3,
+# n=8 C2. El color de cada organismo pone la raíz dentro de esa octava.
 static func base_midi(n: int) -> int:
-	var t := float(n - 2) / 6.0
-	return int(round(lerp(60.0, 36.0, t)))
+	return 60 - 12 * int((n - 2) / 3.0)
 
 
 # R-26: el brillo mueve el corte del pasabajos entre 800 Hz y 16 kHz.
 static func cutoff_hz(brightness: float) -> float:
 	return 800.0 * pow(20.0, clampf(brightness, 0.0, 1.0))
+
+
+# Nombre de una clase de altura para el overlay.
+static func note_name(pitch_class: int) -> String:
+	return NOTE_NAMES[posmod(pitch_class, 12)]
 
 
 # Nombre de la variante para el overlay de desarrollo y el instructivo.

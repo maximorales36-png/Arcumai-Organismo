@@ -22,7 +22,7 @@ ni forma de perder: la pieza cambia con lo que hacés.
   1,2 s** siembra uno nuevo (izquierda/derecha elige cuántos nodos); **B3 +
   dirección** crea o quita un puente; **B4 mantenido 0,6 s** disuelve.
 
-Después de 90 s sin tocar nada, vuelve solo al inicio con otra tónica.
+Después de 90 s sin tocar nada, vuelve solo al inicio con otra tonalidad.
 
 ## Qué es
 
@@ -50,7 +50,10 @@ puentes ese cambio se propaga a los demás.
 - **Nodo origen:** el nodo más grande, con un halo. Es donde empieza cada vuelta
   y cae siempre en el primer tiempo del ciclo.
 - **Aura:** el organismo seleccionado tiene un resplandor suave.
-- **Color:** cada organismo tiene un color propio según su familia de sonido.
+- **Color:** cada organismo tiene un matiz visual propio según su familia de
+  sonido. No confundir con el color pentatónico, que define las notas.
+- **Color pentatónico:** una de las cinco escalas compatibles que recibe cada
+  organismo. Define las notas; el matiz visual lo define la familia.
 - **Puente:** un filamento luminoso y dirigido entre dos organismos. Cuando el
   nodo emisor de uno suena, el nodo receptor del otro suena como eco un instante
   después, y el eco se ve viajar por el filamento.
@@ -69,9 +72,11 @@ La transición entre las dos es un zoom de medio segundo.
 
 - Cada nodo tiene una nota. La altura depende de su posición vertical dentro del
   organismo: **más arriba, más agudo**.
-- La nota está cuantizada a una escala. La escala es siempre la pentatónica
-  menor; la tónica es una nota al azar que se sortea al empezar la sesión y no
-  cambia mientras dura. Por eso cualquier combinación suena consonante: no hay
+- La nota está cuantizada a una **tonalidad madre mayor** que se sortea al
+  empezar la sesión y no cambia mientras dura. Cada organismo recibe uno de
+  cinco **colores pentatónicos** compatibles (por ejemplo, en Do mayor: Do
+  mayor, Re menor, Mi menor, Sol mayor y La menor), distinto del de los demás
+  organismos vivos. Por eso cualquier combinación suena consonante: no hay
   forma de "hacerlo mal".
 - Cada organismo pertenece a una **familia** de sonido (hay 3). La familia le da
   el timbre y el color. Cada nodo puede usar una de las 4 variantes: nota,
@@ -167,9 +172,10 @@ organismo. Estas son las palancas disponibles:
 - **Estado inicial:** vista Micro, un organismo de 4 nodos, familia 0, ya sonando
   y sin puentes. No hay pantalla de título ni instrucciones.
 - **No hay fin, puntaje ni derrota.** La sesión termina cuando la persona se va.
-- La escala es siempre la pentatónica menor; cada sesión sortea una tónica nueva.
+- Cada sesión sortea una tonalidad madre mayor nueva; los organismos reciben
+  colores pentatónicos compatibles.
 - **Reinicio por inactividad:** después de 90 s sin ninguna entrada, la pantalla
-  hace un fundido de 2 s y vuelve al estado inicial, con una tónica nueva.
+  hace un fundido de 2 s y vuelve al estado inicial, con una tonalidad nueva.
   La música sigue sonando durante la espera; el reloj no se detiene.
 - **Ningún botón queda sin respuesta:** si una acción es imposible (no hay vecino
   en esa dirección, ya hay 5 organismos, ya hay 6 puentes, se quiere disolver el

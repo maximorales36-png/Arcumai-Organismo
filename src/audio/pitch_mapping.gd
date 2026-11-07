@@ -1,7 +1,7 @@
 # Mapeo de altura de un nodo a nota MIDI y a pitch_scale (ESPECIFICACION R-23).
-# Recibe la posición vertical local del nodo, la cantidad de pulsos y la escala
-# de la sesión; no conoce audio ni escenas. Todo el cálculo es puro y testeable.
-# La tónica y la escala las sortea la sesión (R-24); acá solo se aplican.
+# Recibe la posición vertical local del nodo, la cantidad de pulsos, la escala
+# del color del organismo y su raíz; no conoce audio ni escenas. Todo el cálculo
+# es puro y testeable. El color lo asigna World (R-24); acá solo se aplica.
 
 class_name PitchMapping
 extends RefCounted
@@ -20,9 +20,9 @@ static func semitones_for_degree(degree: int, scale: Array) -> int:
 	return 12 * (degree / scale.size()) + int(scale[degree % scale.size()])
 
 
-static func midi_for_node(y_local: float, n: int, scale: Array, tonic: int) -> int:
+static func midi_for_node(y_local: float, n: int, scale: Array, root: int) -> int:
 	var degree := degree_for_height(y_local, n)
-	return Config.base_midi(n) + tonic + semitones_for_degree(degree, scale)
+	return Config.base_midi(n) + root + semitones_for_degree(degree, scale)
 
 
 # Las muestras están grabadas en C4 (SAMPLE_ROOT_MIDI), así que la distancia

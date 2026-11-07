@@ -24,13 +24,14 @@ godot --path .
 ```
 
 La escena `src/view/main.tscn` es la de la instalación: arranca en Micro con un
-organismo (N=4, familia 0) ya sonando, sin puentes. La escala es siempre la
-pentatónica menor y cada sesión sortea la tónica. B1/B4 alternan entre Micro y
-Macro; la cámara hace un zoom de 0,5 s y la mezcla por foco acompaña. Tras
+organismo (N=4, familia 0) ya sonando, sin puentes. Cada sesión sortea una
+tonalidad madre mayor y reparte entre los organismos vivos cinco colores
+pentatónicos compatibles, sin repetir. B1/B4 alternan entre Micro y Macro; la
+cámara hace un zoom de 0,5 s y la mezcla por foco acompaña. Tras
 `INACTIVITY_RESET_S` (90 s) sin ninguna entrada, un fundido de 2 s vuelve al
-estado inicial con una tónica nueva; el reloj no se detiene. El overlay de
-depuración (tick, beat, escala, modo, organismos, puentes, selección, variante,
-brillo, última acción, última nota y FPS) solo se muestra en builds de
+estado inicial con una tonalidad nueva; el reloj no se detiene. El overlay de
+depuración (tick, beat, tonalidad y color, modo, organismos, puentes, selección,
+variante, brillo, última acción, última nota y FPS) solo se muestra en builds de
 desarrollo, no en el export.
 
 ### Puentes

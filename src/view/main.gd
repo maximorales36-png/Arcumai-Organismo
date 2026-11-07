@@ -69,8 +69,6 @@ var _micro_zoom := MICRO_VIEW_SCALE / (Config.MACRO_ORG_SCALE * MACRO_DEBUG_SCAL
 var _micro_zoom_target := _micro_zoom
 var _samples: Array[AudioStream] = []
 var _reject_stream: AudioStream
-var _scale: Array = []
-var _tonic: int = 0
 var _stick := Vector2.ZERO
 var _views: Dictionary = {}
 var _buses: Dictionary = {}
@@ -115,13 +113,10 @@ func _ready() -> void:
 func _start_session() -> void:
 	_dispose_world()
 
-	# La escala es siempre la misma (R-24); solo se sortea la tónica para que
-	# cada sesión tenga otra altura. La semilla sale del reloj del sistema.
+	# R-24: la tonalidad madre se sortea una vez por sesión con una semilla
+	# nueva; World reparte después los colores pentatónicos entre organismos.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = Time.get_ticks_usec()
-	_scale = Config.SCALE
-	_tonic = rng.randi_range(0, 11)
-	_scale_label.text = "escala: %s   tónica: %d" % [Config.SCALE_NAME, _tonic]
 
 	_world = World.new(rng)
 	# El mundo nuevo necesita el tick actual para anclar bien el organismo.
@@ -243,7 +238,14 @@ func _play_node(organism: OrganismState, node_index: int) -> void:
 		return
 	var pitch := 1.0
 	if variant == Config.VARIANT_PITCHED:
-		var midi := PitchMapping.midi_for_node(organism.model.nodes[node_index].y, organism.model.n, _scale, _tonic)
+		# R-23/R-24: la nota sale del color pentatónico del organismo, no de
+		# una escala global.
+		var midi := PitchMapping.midi_for_node(
+			organism.model.nodes[node_index].y,
+			organism.model.n,
+			organism.color_scale,
+			organism.color_tonic
+		)
 		pitch = PitchMapping.pitch_scale_for_midi(midi)
 		_note_label.text = "última nota: midi %d   pitch %.2f" % [midi, pitch]
 	else:
@@ -631,7 +633,21 @@ func _update_status_label() -> void:
 	_status_label.modulate.a = 0.55 + 0.45 * progress
 
 
+# R-24: el overlay muestra la tonalidad madre real y el color del organismo
+# seleccionado, en vez de una tónica global que ya no existe.
+func _update_scale_label() -> void:
+	if _world == null:
+		_scale_label.text = ""
+		return
+	var text := "tonalidad: %s" % _world.palette.parent_name()
+	var organism := _world.selected_organism()
+	if organism != null:
+		text += "   color: %s" % _world.palette.color_name(organism.color)
+	_scale_label.text = text
+
+
 func _update_labels() -> void:
+	_update_scale_label()
 	var organism := _world.selected_organism()
 	if organism == null:
 		_world_label.text = "mundo vacío"
