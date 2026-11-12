@@ -71,7 +71,7 @@ Criterio de éxito `[OJO]`: con el sonido apagado, una persona que nunca vio el 
 
 ## 7. Controles
 
-El joystick es un control de navegación, no de apuntado. Los botones son verbos fijos: **B1 agarrar**, **B2 crear/cambiar**, **B3 conectar/modular**, **B4 volver/soltar**.
+El joystick es un control de navegación, no de apuntado. Los botones son verbos fijos: **B1 cambiar de vista**, **B2 crear/mover**, **B3 conectar/cambiar**, **B4 borrar/filtrar**.
 
 ### Macro
 
@@ -79,20 +79,20 @@ El joystick es un control de navegación, no de apuntado. Los botones son verbos
 |---|---|
 | Joystick | Selecciona el organismo vecino en esa dirección |
 | B1 (tap) | Zoom in al organismo seleccionado (pasa a Micro) |
-| B2 (mantener) + Joystick izq/der | Siembra un organismo nuevo. Arranca con N=4 sonando; izq/der cambia N (2 a 8) en vivo; soltar confirma |
+| B2 (mantener) + Joystick izq/der | Siembra un organismo nuevo. Arranca con N=2 sonando; izq/der cambia N (2 a 8) en vivo; soltar confirma |
 | B3 (mantener) + Joystick dirección | Crea (o quita, si ya existe) un puente desde el organismo seleccionado hacia el vecino en esa dirección |
-| B4 (mantener 1 s) | Disuelve el organismo seleccionado (no se puede disolver el último) |
+| B4 (mantener 0,6 s) | Disuelve el organismo seleccionado (no se puede disolver el último) |
 
 ### Micro
 
 | Entrada | Efecto |
 |---|---|
 | Joystick | Selecciona el nodo contiguo en esa dirección |
-| B1 (mantener) + Joystick | Arrastra el nodo seleccionado (cambia altura = nota, y reparte de otra forma el tiempo entre hifas) |
-| B1 (tap, sin mover) | Convierte el nodo seleccionado en nodo origen (rota todo el patrón respecto del tiempo fuerte) |
-| B2 (tap) | Cambia el sonido del nodo seleccionado: cicla nota → cross-stick → bombo → silencio |
-| B3 (mantener) + Joystick arriba/abajo | Brillo del organismo (más arriba = más brillante). El valor queda donde se lo dejó |
-| B4 (tap o mantener) | Vuelve a Macro |
+| B1 (tap) | Vuelve a Macro |
+| B2 (mantener) + Joystick | Arrastra el nodo seleccionado (cambia altura = nota, y reparte de otra forma el tiempo entre hifas) |
+| B2 (tap, sin mover) | Convierte el nodo seleccionado en nodo origen (rota todo el patrón respecto del tiempo fuerte) |
+| B3 (tap) | Cambia el sonido del nodo seleccionado: cicla nota → cross-stick → bombo → silencio |
+| B4 (mantener) + Joystick arriba/abajo | Filtro de timbre del organismo (más arriba = más brillante). El valor queda donde se lo dejó |
 
 ### Cancelar
 Con B2 mantenido (sembrando), presionar B4 cancela la siembra.
@@ -120,7 +120,7 @@ Con B2 mantenido (sembrando), presionar B4 cancela la siembra.
 - Arranque con un organismo ya sonando en Micro, no con pantalla vacía.
 - Los puentes son de **eco** (el receptor suena pero el pulso no se propaga). El eco no dispara otros puentes.
 - Tempo inicial 100 BPM, máximo 5 organismos, máximo 6 puentes, 16 voces simultáneas (todos valores ajustables, ver `config.gd`).
-- Gesto "nodo origen" (B1 tap en Micro) incluido en v1.
+- Gesto "nodo origen" (B2 tap en Micro) incluido en v1.
 - Reinicio por inactividad a los 90 s.
 
 ### Registro de cambios
@@ -271,6 +271,12 @@ Con B2 mantenido (sembrando), presionar B4 cancela la siembra.
 - Cada sesión sortea una tonalidad madre mayor. Cada organismo recibe uno de cinco colores pentatónicos compatibles (grados 1.º, 2.º, 3.º, 5.º y 6.º de la madre), distinto del de los demás organismos vivos; al disolverse, el color queda libre.
 - El overlay muestra `tonalidad: Do mayor   color: Mi pentatónica menor` en vez de la tónica global.
 - `ESPECIFICACION.md` queda actualizada: `BASE_MIDI(n)`, R-23, R-24, R-37, T-13, T-25 y V-05.
+
+**2026-11-12 (remapeo de controles de Micro)**
+- Micro cambia de botones para espejar los verbos de Macro: B1 vuelve a Macro, B2 mueve el nodo (tap sin mover marca origen), B3 cambia el instrumento del nodo y B4 ajusta el filtro de timbre.
+- Macro queda igual: B1 entra a Micro, B2 crea con N en vivo, B3 une o quita puentes y B4 borra; B4 durante la siembra sigue cancelando.
+- El overlay muestra `filtro` en vez de `brillo`; el parámetro interno sigue siendo `brightness`.
+- Se agrega T-26 para cubrir los verbos de Micro (arrastre, origen y filtro) con el nuevo mapeo.
 
 ## 10. Fuera de alcance v1
 

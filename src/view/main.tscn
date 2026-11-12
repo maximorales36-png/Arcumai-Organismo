@@ -56,7 +56,7 @@ text = "modo: macro   organismos: 0"
 [node name="SessionLabel" type="Label" parent="Overlay" unique_id=1891269162]
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
-text = "nodo: —   variante: —   brillo: 0.70"
+text = "nodo: —   variante: —   filtro: 0.80"
 
 [node name="ActionLabel" type="Label" parent="Overlay" unique_id=1881496125]
 visible = false

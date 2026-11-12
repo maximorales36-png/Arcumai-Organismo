@@ -48,7 +48,7 @@ const BRIDGE_DELAY_TICKS := 2
 const VOICE_CAP := 16
 const SAMPLE_ROOT_MIDI := 60
 const FAMILY_COUNT := 3
-# Variantes por familia (R-25): B2 en Micro cicla entre estos cuatro estados.
+# Variantes por familia (R-25): B3 en Micro cicla entre estos cuatro estados.
 # La 0 conserva la nota afinada de la familia; la 3 mutea el nodo.
 const VARIANT_COUNT := 4
 const VARIANT_PITCHED := 0

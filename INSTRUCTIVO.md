@@ -15,9 +15,9 @@ la música cambie con ella.
 Un pulso recorre organismos de luz y cada nodo suena al recibirlo. No hay puntaje
 ni forma de perder: la pieza cambia con lo que hacés.
 
-- **Micro:** el joystick elige nodos; **B1** arrastra (o marca el origen con un
-  tap); **B2** cambia el timbre; **B3 + arriba/abajo** cambia el brillo; **B4**
-  vuelve a Macro.
+- **Micro:** el joystick elige nodos; **B1** vuelve a Macro; **B2** mueve el nodo
+  (o marca el origen con un tap); **B3** cambia el instrumento; **B4 + arriba/abajo**
+  ajusta el filtro de timbre.
 - **Macro:** el joystick elige organismos; **B1** entra a uno; **B2 mantenido
   1,2 s** siembra uno nuevo (izquierda/derecha elige cuántos nodos); **B3 +
   dirección** crea o quita un puente; **B4 mantenido 0,6 s** disuelve.
@@ -96,21 +96,21 @@ La transición entre las dos es un zoom de medio segundo.
 
 El joystick no apunta: **navega**. Los botones son verbos fijos:
 
-- **B1: agarrar.**
-- **B2: crear o cambiar.**
-- **B3: conectar o modular.**
-- **B4: volver o soltar.**
+- **B1: cambiar de vista.**
+- **B2: crear o mover.**
+- **B3: conectar o cambiar.**
+- **B4: borrar o filtrar.**
 
 ### En Micro (un organismo)
 
 | Entrada | Qué hace |
 |---|---|
 | Joystick | Selecciona el nodo vecino en esa dirección. Mantenerlo repite el paso. |
-| B1 mantener + joystick | Arrastra el nodo seleccionado. Cambia su altura (la nota) y el largo de las hifas vecinas (el reparto del tiempo). Mientras B1 está apretado, el nodo muestra flechas en las cuatro direcciones. |
-| B1 tap, sin mover | Convierte el nodo seleccionado en nodo origen. El patrón rota respecto del tiempo fuerte. |
-| B2 tap | Cambia el sonido del nodo seleccionado: cicla nota → cross-stick → bombo → silencio. |
-| B3 mantener + joystick arriba/abajo | Brillo del organismo. Arriba = más brillante (más agudos). El valor queda donde se lo dejó. |
-| B4 | Vuelve a Macro. |
+| B1 tap | Vuelve a Macro. |
+| B2 mantener + joystick | Arrastra el nodo seleccionado. Cambia su altura (la nota) y el largo de las hifas vecinas (el reparto del tiempo). Mientras B2 está apretado, el nodo muestra flechas en las cuatro direcciones. |
+| B2 tap, sin mover | Convierte el nodo seleccionado en nodo origen. El patrón rota respecto del tiempo fuerte. |
+| B3 tap | Cambia el sonido del nodo seleccionado: cicla nota → cross-stick → bombo → silencio. |
+| B4 mantener + joystick arriba/abajo | Filtro de timbre del organismo. Arriba = más brillante (más agudos). El valor queda donde se lo dejó. |
 
 ### En Macro (todos los organismos)
 
@@ -140,10 +140,10 @@ organismo. Estas son las palancas disponibles:
 2. **El origen.** Cambiar el nodo origen hace que la vuelta empiece en otro lado.
    El ciclo dura lo mismo, pero el patrón se corre respecto del tiempo fuerte.
 3. **El timbre.** Cada nodo puede usar una de las 4 variantes: nota, cross-stick,
-   bombo o silencio. Se ciclan con B2 en Micro. El silencio deja el nodo mudo
+   bombo o silencio. Se ciclan con B3 en Micro. El silencio deja el nodo mudo
    pero visible: sigue marcando el pulso con el flash.
 4. **El brillo.** Abre o cierra el filtro del organismo: de opaco y redondo a
-   brillante y filoso. Se cambia con B3 + arriba/abajo en Micro y queda fijo.
+   brillante y filoso. Se cambia con B4 + arriba/abajo en Micro y queda fijo.
    El dibujo acompaña al sonido: bajar el brillo también apaga la luz del
    organismo.
 5. **El tamaño.** Al sembrar, izquierda/derecha elige N entre 2 y 8. El primer
@@ -184,13 +184,13 @@ organismo. Estas son las palancas disponibles:
 ## Primeros pasos (para probar)
 
 1. En Micro, mové el joystick para seleccionar nodos.
-2. Mantené B1 y mové el joystick: arrastrá un nodo y escuchá cómo cambia la nota
+2. Mantené B2 y mové el joystick: arrastrá un nodo y escuchá cómo cambia la nota
    y el ritmo.
-3. Hacé un tap con B1, sin mover el joystick: el nodo seleccionado pasa a ser el
+3. Hacé un tap con B2, sin mover el joystick: el nodo seleccionado pasa a ser el
    origen.
-4. Apretá B2: cambiá el timbre de ese nodo.
-5. Mantené B3 y mové arriba/abajo: abrí o cerrá el brillo del organismo.
-6. Apretá B4 para volver a Macro. Movete con el joystick entre organismos.
+4. Apretá B3: cambiá el instrumento de ese nodo.
+5. Mantené B4 y mové arriba/abajo: abrí o cerrá el filtro de timbre del organismo.
+6. Apretá B1 para volver a Macro. Movete con el joystick entre organismos.
 7. Mantené B2 1,2 s hasta que el destello complete: aparece un organismo nuevo.
    Con izquierda/derecha elegí cuántos nodos tiene; soltá para confirmar.
 8. Mantené B3 y cambiá la dirección del joystick hacia un vecino: creá un puente

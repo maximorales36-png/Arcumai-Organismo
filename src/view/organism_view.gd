@@ -43,7 +43,7 @@ const FLOW_ALPHA := 0.35
 const SELECTION_GAP := 6.0
 const SELECTION_WIDTH := 1.5
 
-# Flechas de arrastre (R-22): aparecen mientras B1 está apretado para indicar
+# Flechas de arrastre (R-22): aparecen mientras B2 está apretado para indicar
 # que el joystick puede mover el nodo en cualquier dirección.
 const DRAG_ARROW_LENGTH := 14.0
 const DRAG_ARROW_HEAD := 5.0
@@ -114,7 +114,7 @@ func set_selection(node_index: int) -> void:
 	queue_redraw()
 
 
-# R-22: mientras B1 está apretado, el nodo seleccionado muestra flechas de
+# R-22: mientras B2 está apretado, el nodo seleccionado muestra flechas de
 # arrastre. Es una ayuda visual, no cambia la regla de movimiento.
 func set_drag_hint(value: bool) -> void:
 	if _drag_hint == value:

@@ -1,6 +1,6 @@
 # Test del ciclo de variantes de un nodo (R-25): T-24.
-# Comprueba que B2 recorre nota, cross-stick, bombo y silencio, y que el
-# silencio es una variante válida que no gasta voz.
+# Comprueba que B3 en Micro recorre nota, cross-stick, bombo y silencio, y que
+# el silencio es una variante válida que no gasta voz.
 # Contrato: `extends RefCounted` con `run() -> Array[Dictionary]`.
 
 extends RefCounted
@@ -19,7 +19,7 @@ func _t24() -> Dictionary:
 	if session.variant_of(0) != Config.VARIANT_PITCHED:
 		return _fail("un nodo nuevo debería arrancar en la nota afinada")
 
-	# Después de cada toque de B2, el nodo avanza una variante.
+	# Después de cada toque de B3, el nodo avanza una variante.
 	var expected := [
 		Config.VARIANT_CROSS_STICK,
 		Config.VARIANT_KICK,
@@ -27,7 +27,7 @@ func _t24() -> Dictionary:
 		Config.VARIANT_PITCHED,
 	]
 	for i in expected.size():
-		session.b2_pressed()
+		session.cycle_variant()
 		if session.variant_of(0) != expected[i]:
 			return _fail("toque %d: se esperaba %s y quedó %s" % [
 				i + 1,
@@ -38,7 +38,7 @@ func _t24() -> Dictionary:
 	if Config.variant_name(Config.VARIANT_SILENCE) != "silencio":
 		return _fail("la variante de silencio no se llama silencio")
 
-	return _ok("T-24", "B2 recorre nota, cross-stick, bombo y silencio")
+	return _ok("T-24", "B3 recorre nota, cross-stick, bombo y silencio")
 
 
 func _seeded_rng(value: int) -> RandomNumberGenerator:

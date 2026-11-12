@@ -21,7 +21,7 @@ var _variants: Array[int] = []
 var _brightness := Config.BRIGHTNESS_DEFAULT
 var _dragging := false
 var _moved_during_press := false
-var _adjusting_brightness := false
+var _adjusting_filter := false
 
 
 func _init(model: OrganismModel) -> void:
@@ -51,18 +51,18 @@ func on_model_rebuilt() -> void:
 		selection_changed.emit(selected)
 
 
-# Al entrar o salir de Micro se cortan los gestos a medias: si B1 o B3
+# Al entrar o salir de Micro se cortan los gestos a medias: si B2 o B4
 # quedaron apretados, no deben seguir actuando al volver a la vista.
 func reset_gestures() -> void:
 	_dragging = false
 	_moved_during_press = false
-	_adjusting_brightness = false
+	_adjusting_filter = false
 
 
-# R-30: un empuje mueve la selección al nodo vecino en esa dirección. Con B1 o
-# B3 apretados el joystick tiene otro verbo, así que no navega.
+# R-30: un empuje mueve la selección al nodo vecino en esa dirección. Con B2 o
+# B4 apretados el joystick tiene otro verbo, así que no navega.
 func nav_step(direction: Vector2) -> void:
-	if _dragging or _adjusting_brightness:
+	if _dragging or _adjusting_filter:
 		return
 	var next := Selection.pick(_model.nodes[selected], direction, _model.nodes)
 	if next < 0:
@@ -72,14 +72,15 @@ func nav_step(direction: Vector2) -> void:
 	selection_changed.emit(selected)
 
 
-func b1_pressed() -> void:
+# B2 en Micro: mantener para arrastrar el nodo seleccionado.
+func begin_drag() -> void:
 	_dragging = true
 	_moved_during_press = false
 
 
 # R-32: se decide al soltar. Si el joystick se movió en algún momento de la
 # pulsación fue arrastre; si no, el nodo seleccionado pasa a ser el origen.
-func b1_released() -> void:
+func end_drag() -> void:
 	if not _dragging:
 		return
 	_dragging = false
@@ -89,20 +90,22 @@ func b1_released() -> void:
 	origin_changed.emit(selected)
 
 
-func b2_pressed() -> void:
+# B3 en Micro: un toque cicla la variante del nodo seleccionado (R-25).
+func cycle_variant() -> void:
 	_variants[selected] = (_variants[selected] + 1) % Config.VARIANT_COUNT
 	variant_changed.emit(selected, _variants[selected])
 
 
-func b3_pressed() -> void:
-	_adjusting_brightness = true
+# B4 en Micro: mantener para ajustar el filtro de timbre con arriba/abajo.
+func begin_filter() -> void:
+	_adjusting_filter = true
 
 
-func b3_released() -> void:
-	_adjusting_brightness = false
+func end_filter() -> void:
+	_adjusting_filter = false
 
 
-# Una vez por frame: aplica arrastre (R-22) o brillo (R-35) según el gesto.
+# Una vez por frame: aplica arrastre (R-22) o filtro (R-35) según el gesto.
 func update(direction: Vector2, delta: float) -> void:
 	if _dragging:
 		if direction != Vector2.ZERO:
@@ -110,7 +113,7 @@ func update(direction: Vector2, delta: float) -> void:
 			# R-32 habla del joystick, no de la posición resultante.
 			_moved_during_press = true
 			_model.move_node(selected, direction, delta)
-	elif _adjusting_brightness and direction.y != 0.0:
+	elif _adjusting_filter and direction.y != 0.0:
 		# Arriba es -y en pantalla, y arriba tiene que aclarar.
 		_set_brightness(_brightness - direction.y * Config.BRIGHTNESS_SPEED * delta)
 

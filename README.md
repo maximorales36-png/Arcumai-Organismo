@@ -26,7 +26,7 @@ godot --path .
 La escena `src/view/main.tscn` es la de la instalación: arranca en Micro con un
 organismo (N=4, familia 0) ya sonando, sin puentes. Cada sesión sortea una
 tonalidad madre mayor y reparte entre los organismos vivos cinco colores
-pentatónicos compatibles, sin repetir. B1/B4 alternan entre Micro y Macro; la
+pentatónicos compatibles, sin repetir. B1 alterna entre Micro y Macro; la
 cámara hace un zoom de 0,5 s y la mezcla por foco acompaña. Tras
 `INACTIVITY_RESET_S` (90 s) sin ninguna entrada, un fundido de 2 s vuelve al
 estado inicial con una tonalidad nueva; el reloj no se detiene. El overlay de
@@ -54,7 +54,7 @@ otros ecos.
 | B2 mantener | J | Siembra un organismo; izquierda/derecha cambia su N en vivo |
 | B2 soltar | J | Confirma la siembra |
 | B4 durante la siembra | L | Cancela y elimina el organismo sembrado |
-| B4 mantener 1 s | L | Disuelve el organismo seleccionado (soltar antes lo recupera) |
+| B4 mantener 0,6 s | L | Disuelve el organismo seleccionado (soltar antes lo recupera) |
 | B3 mantener + joystick | K + WASD | Crea o quita un puente desde el organismo seleccionado hacia el vecino en esa dirección |
 
 ### Controles (vista Micro)
@@ -62,11 +62,11 @@ otros ecos.
 | Acción | Teclado | Efecto |
 |---|---|---|
 | Joystick | W / A / S / D | Selecciona el nodo contiguo en esa dirección (mantener repite) |
-| B1 mantener + joystick | H + WASD | Arrastra el nodo seleccionado |
-| B1 tap | H | El nodo seleccionado pasa a ser el origen |
-| B2 tap | J | Cambia la variante de sonido del nodo seleccionado |
-| B3 mantener + arriba/abajo | K + W/S | Brillo del organismo (arriba = más brillante) |
-| B4 | L | Vuelve a Macro (zoom out) |
+| B1 tap | H | Vuelve a Macro (zoom out) |
+| B2 mantener + joystick | J + WASD | Arrastra el nodo seleccionado |
+| B2 tap | J | El nodo seleccionado pasa a ser el origen |
+| B3 tap | K | Cambia la variante de sonido del nodo seleccionado |
+| B4 mantener + arriba/abajo | L + W/S | Filtro de timbre del organismo (arriba = más brillante) |
 
 En el arcumai, el joystick y los botones llegan como un dispositivo USB; el
 mapeo de ejes y botones se ajusta cuando se pruebe en el hardware.

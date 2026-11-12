@@ -22,7 +22,7 @@ var _pressed: Dictionary = {}
 
 
 func update(delta: float) -> void:
-	# Los botones primero: si B1 y el joystick llegan en el mismo frame, el
+	# Los botones primero: si B2 y el joystick llegan en el mismo frame, el
 	# gesto ya está activo y el empuje se interpreta como arrastre, no como
 	# navegación (R-32).
 	_update_buttons()

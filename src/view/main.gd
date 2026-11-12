@@ -321,20 +321,21 @@ func _release_in_macro(action: String) -> void:
 			_world.b4_released()
 
 
-# En Micro: los verbos de M5 sobre el organismo enfocado; B4 vuelve a Macro.
+# En Micro: B1 vuelve a Macro, B2 mueve el nodo (tap sin mover marca origen),
+# B3 cambia la variante y B4 ajusta el filtro de timbre.
 func _press_in_micro(action: String) -> void:
 	var organism := _world.selected_organism()
 	if organism == null:
 		return
 	match action:
 		"btn_1":
-			organism.session.b1_pressed()
-		"btn_2":
-			organism.session.b2_pressed()
-		"btn_3":
-			organism.session.b3_pressed()
-		"btn_4":
 			_exit_micro()
+		"btn_2":
+			organism.session.begin_drag()
+		"btn_3":
+			organism.session.cycle_variant()
+		"btn_4":
+			organism.session.begin_filter()
 
 
 func _release_in_micro(action: String) -> void:
@@ -342,10 +343,10 @@ func _release_in_micro(action: String) -> void:
 	if organism == null:
 		return
 	match action:
-		"btn_1":
-			organism.session.b1_released()
-		"btn_3":
-			organism.session.b3_released()
+		"btn_2":
+			organism.session.end_drag()
+		"btn_4":
+			organism.session.end_filter()
 
 
 func _enter_micro() -> void:
@@ -454,7 +455,7 @@ func _on_node_origin_changed(_node_index: int) -> void:
 	_update_labels()
 
 
-# El preview de B2 usa el mismo camino que un disparo: respuesta audible
+# El preview de B3 usa el mismo camino que un disparo: respuesta audible
 # inmediata al cambiar de variante (criterio [OJO] de M5).
 func _on_node_variant_changed(node_index: int, _variant: int) -> void:
 	var organism := _world.selected_organism()
@@ -580,7 +581,7 @@ func _layout_views() -> void:
 		# al agrandarse la cámara queda un círculo enorme alrededor del organismo.
 		view.set_aura_strength(clampf(1.0 - t * 2.0, 0.0, 1.0) if is_selected else 0.0)
 		view.set_selection(organism.session.selected if (is_selected and _mode == MODE_MICRO) else -1)
-		# R-22: las flechas de arrastre solo tienen sentido en Micro con B1
+		# R-22: las flechas de arrastre solo tienen sentido en Micro con B2
 		# apretado sobre el organismo enfocado.
 		view.set_drag_hint(is_selected and _mode == MODE_MICRO and organism.session.is_dragging())
 
@@ -662,7 +663,7 @@ func _update_labels() -> void:
 			organism.model.n,
 			organism.family + 1,
 		]
-		_session_label.text = "nodo: —   variante: —   brillo: %.2f" % organism.session.brightness()
+		_session_label.text = "nodo: —   variante: —   filtro: %.2f" % organism.session.brightness()
 		return
 
 	_world_label.text = "modo: micro   organismo %d (n=%d, familia %d)" % [
@@ -670,7 +671,7 @@ func _update_labels() -> void:
 		organism.model.n,
 		organism.family + 1,
 	]
-	_session_label.text = "nodo: %d   variante: %s   brillo: %.2f" % [
+	_session_label.text = "nodo: %d   variante: %s   filtro: %.2f" % [
 		organism.session.selected,
 		Config.variant_name(organism.session.variant_of(organism.session.selected)),
 		organism.session.brightness(),
