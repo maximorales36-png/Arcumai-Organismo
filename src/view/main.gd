@@ -49,6 +49,9 @@ const MACRO_FLOAT_VERTICAL_SPEED := 0.33
 const MACRO_FLOAT_PHASE_STEP := 1.7
 const MACRO_FLOAT_PHASE_RATIO := 1.31
 const MACRO_FLOAT_VERTICAL_RATIO := 0.65
+# Un organismo recién sembrado entra al vaivén en este tiempo: así no aparece
+# corrido respecto del destello de siembra.
+const MACRO_FLOAT_RAMP_S := 1.5
 
 @onready var _tick_label: Label = $Overlay/TickLabel
 @onready var _beat_label: Label = $Overlay/BeatLabel
@@ -88,6 +91,7 @@ var _spawn_view: SpawnViewScript
 # sigan el mismo vaivén que los nodos.
 var _visual_time := 0.0
 var _float_offsets: Dictionary = {}
+var _float_started: Dictionary = {}
 
 
 func _ready() -> void:
@@ -174,6 +178,7 @@ func _dispose_world() -> void:
 			view.queue_free()
 	_buses.clear()
 	_views.clear()
+	_float_started.clear()
 	_spawn_view.setup(null)
 	_world = null
 
@@ -395,6 +400,7 @@ func _on_organism_added(organism: OrganismState) -> void:
 	view.set_brightness(organism.session.brightness())
 	_world_layer.add_child(view)
 	_views[organism.id] = view
+	_float_started[organism.id] = _visual_time
 
 	# R-26: cada organismo tiene su bus con su propio pasabajos.
 	var bus := OrganismBus.new("organism_%d" % organism.id)
@@ -430,6 +436,7 @@ func _on_organism_removed(organism: OrganismState) -> void:
 	if view != null:
 		view.queue_free()
 		_views.erase(organism.id)
+	_float_started.erase(organism.id)
 
 	_update_focus_targets()
 	_layout_views()
@@ -612,11 +619,13 @@ func _layout_views() -> void:
 # distinta evitan que el movimiento se lea como una órbita perfecta.
 func _float_offset(organism: OrganismState, time: float) -> Vector2:
 	var phase := float(organism.id) * MACRO_FLOAT_PHASE_STEP
+	var started: float = _float_started.get(organism.id, 0.0)
+	var ramp := clampf((time - started) / MACRO_FLOAT_RAMP_S, 0.0, 1.0)
 	return Vector2(
 		sin(time * MACRO_FLOAT_SPEED + phase) * MACRO_FLOAT_AMPLITUDE,
 		cos(time * MACRO_FLOAT_VERTICAL_SPEED + phase * MACRO_FLOAT_PHASE_RATIO)
 			* MACRO_FLOAT_AMPLITUDE * MACRO_FLOAT_VERTICAL_RATIO
-	)
+	) * ramp
 
 
 # Suaviza el arranque y la llegada de la cámara. La forma no está fijada por la
