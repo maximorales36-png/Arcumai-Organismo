@@ -8,7 +8,7 @@ class_name BridgesView
 extends Node2D
 
 # Todo lo de acá es cosmético: se ajusta a ojo.
-const FILAMENT_WIDTH := 1.8
+const FILAMENT_WIDTH := 2.4
 const FILAMENT_ALPHA := 0.34
 const FILAMENT_BOW := 0.05
 const FILAMENT_SEGMENTS := 18
@@ -18,11 +18,18 @@ const ECHO_ALPHA := 0.95
 
 var _world: World
 var _clock: Clock
+# R-38: el balanceo visual de Macro mueve los organismos sin tocar su posición
+# lógica. La escena pasa el offset de cada uno para que el filamento lo siga.
+var _float_offsets: Dictionary = {}
 
 
 func setup(world: World, clock: Clock) -> void:
 	_world = world
 	_clock = clock
+
+
+func set_float_offsets(offsets: Dictionary) -> void:
+	_float_offsets = offsets
 
 
 # El filamento y los ecos se mueven todos los frames: el dibujo se rehace.
@@ -93,6 +100,7 @@ func _quadratic(from: Vector2, control: Vector2, to: Vector2, t: float) -> Vecto
 
 
 func _node_world(organism: OrganismState, node_index: int) -> Vector2:
+	var offset: Vector2 = _float_offsets.get(organism.id, Vector2.ZERO)
 	if node_index < 0 or node_index >= organism.model.nodes.size():
-		return organism.position
-	return organism.position + organism.model.nodes[node_index]
+		return organism.position + offset
+	return organism.position + offset + organism.model.nodes[node_index]

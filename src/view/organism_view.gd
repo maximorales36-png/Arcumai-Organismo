@@ -15,7 +15,7 @@ const SMOOTH_TIME := 0.08
 const NODE_RADIUS := 9.0
 const ORIGIN_RADIUS := 12.0
 const ORIGIN_HALO := 2.4
-const EDGE_WIDTH := 1.6
+const EDGE_WIDTH := 2.2
 
 const HEAD_RADIUS := 5.0
 const HEAD_HALO := 2.4

@@ -43,6 +43,7 @@ Valores iniciales. Los marcados *ajustable* se afinan a oído o a ojo, sin tocar
 | `BRIGHTNESS_DEFAULT` | 0.8 | rango 0 a 1 |
 | `BRIGHTNESS_SPEED` | 0.8 | por segundo con joystick a fondo |
 | `WORLD_SIZE` | (2400, 1350) | unidades de mundo |
+| `WORLD_SAFE_MARGIN` | 0.15 | margen por lado del área central donde viven los organismos |
 | `MIN_ORG_DISTANCE` | 350 | separación mínima entre organismos |
 | `DRIFT_MAX_SPEED` | 6 | unidades de mundo/s |
 | `MACRO_ORG_SCALE` | 0.3 | escala de dibujo en Macro |
@@ -143,7 +144,7 @@ Clase `OrganismModel` (`RefCounted`). No conoce nodos de escena ni sonido: emite
 - **R-35** **Filtro de timbre (Micro, B4 mantenido).** Joystick arriba/abajo ajusta `brillo` a `BRIGHTNESS_SPEED` por segundo, recortado a `[0, 1]`. El mismo valor mueve el pasabajos del bus y el brillo visual del organismo.
 - **R-36** **Mezcla por foco.** Cada organismo tiene su propio bus de audio. En Micro: el organismo enfocado en 0 dB y con su `cutoff` propio; los demás en `FOCUS_OTHERS_DB` y con el `cutoff` menor entre el propio y `FOCUS_OTHERS_LPF_HZ`. En Macro: todos en 0 dB y con su `cutoff` propio. Las transiciones duran `FOCUS_FADE_S`.
 - **R-37** **Reinicio por inactividad.** Si pasan `INACTIVITY_RESET_S` sin ninguna entrada, fundido de 2 s y vuelta al estado inicial: un organismo (`N_DEFAULT`, familia 0) en Micro, sin puentes, con tonalidad madre y colores sorteados de nuevo. El reloj no se detiene.
-- **R-38** **Mundo y deriva.** Los organismos se desplazan por una caminata aleatoria lenta (`DRIFT_MAX_SPEED`) dentro de `WORLD_SIZE`, manteniendo `MIN_ORG_DISTANCE`. La deriva **no** afecta el modelo temporal ni el audio; sí actualiza las posiciones usadas para vecindad y para dibujar los puentes.
+- **R-38** **Mundo y deriva.** La siembra y la deriva se mantienen dentro del área central de `WORLD_SIZE` delimitada por `WORLD_SAFE_MARGIN`. Los organismos se desplazan por una caminata aleatoria lenta (`DRIFT_MAX_SPEED`) manteniendo `MIN_ORG_DISTANCE`. La deriva **no** afecta el modelo temporal ni el audio; sí actualiza las posiciones usadas para vecindad y para dibujar los puentes. En Macro, la vista agrega un balanceo sinusoidal lento alrededor de esa posición; el balanceo es solo de dibujo y no cambia la selección.
 
 ## 7. Tests headless
 
@@ -176,6 +177,7 @@ Se ejecutan con `godot --headless --script res://tests/run_tests.gd`. Semilla fi
 | T-24 | R-25 | B3 en Micro recorre nota, cross-stick, bombo y silencio; el silencio es una variante válida |
 | T-25 | R-24 | Para toda tonalidad madre y color, las notas (intervalos y MIDI absoluto) pertenecen a la escala mayor; los colores se reparten sin repetirse entre organismos vivos y se liberan al disolver |
 | T-26 | R-19/R-22/R-32/R-35 | B2 en Micro arrastra el nodo y, si no hubo joystick, marca origen; B4 ajusta el filtro y deja de responder al soltar |
+| T-27 | R-38 | La siembra y la deriva se mantienen dentro del área central (`WORLD_SAFE_MARGIN`), respetan `MIN_ORG_DISTANCE` y la deriva mueve |
 
 ## 8. Verificaciones manuales
 

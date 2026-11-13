@@ -278,6 +278,13 @@ Con B2 mantenido (sembrando), presionar B4 cancela la siembra.
 - El overlay muestra `filtro` en vez de `brillo`; el parámetro interno sigue siendo `brightness`.
 - Se agrega T-26 para cubrir los verbos de Micro (arrastre, origen y filtro) con el nuevo mapeo.
 
+**2026-11-13 (centrado, flotación y trazo en Macro)**
+- Los organismos viven en el 70 % central del mundo (`WORLD_SAFE_MARGIN = 0.15`): la siembra y la deriva ya no se acercan a los bordes de la pantalla.
+- En Macro se agrega un balanceo sinusoidal lento (±10 unidades de mundo, ~14 s, fase distinta por organismo) que es solo de dibujo: no cambia la posición lógica, la selección, el modelo ni el audio. En Micro se apaga con el zoom.
+- Los puentes reciben el mismo offset visual que los organismos para que el filamento no se despegue de los nodos.
+- Hifas y puentes más gruesos: `EDGE_WIDTH` de 1.6 a 2.2 y `FILAMENT_WIDTH` de 1.8 a 2.4.
+- Se agrega T-27 para verificar que la siembra y la deriva se mantienen en el área central y respetan `MIN_ORG_DISTANCE`.
+
 ## 10. Fuera de alcance v1
 
 - Ciclo elástico (el ciclo dura lo que dicta la geometría).

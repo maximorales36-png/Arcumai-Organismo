@@ -389,11 +389,12 @@ static func closest_node_to(organism: OrganismState, point: Vector2) -> int:
 	return best
 
 
+# R-38: la siembra sortea dentro del área central, no en todo el mundo.
 static func random_world_point(rng: RandomNumberGenerator) -> Vector2:
-	var margin := Config.r_max(Config.N_MAX) * Config.MACRO_ORG_SCALE
+	var rect := Config.world_safe_rect()
 	return Vector2(
-		rng.randf_range(margin, Config.WORLD_SIZE.x - margin),
-		rng.randf_range(margin, Config.WORLD_SIZE.y - margin)
+		rng.randf_range(rect.position.x, rect.end.x),
+		rng.randf_range(rect.position.y, rect.end.y)
 	)
 
 
@@ -483,7 +484,7 @@ func _drift(delta: float) -> void:
 			_retarget_drift(organism)
 		if organism.drift_velocity == Vector2.ZERO:
 			continue
-		var proposed := _clamp_to_world(organism.position + organism.drift_velocity * delta, organism.model.n)
+		var proposed := _clamp_to_safe_rect(organism.position + organism.drift_velocity * delta)
 		if _far_enough(organism, proposed):
 			organism.position = proposed
 		else:
@@ -508,11 +509,13 @@ func _far_enough(organism: OrganismState, position: Vector2) -> bool:
 	return true
 
 
-func _clamp_to_world(position: Vector2, n: int) -> Vector2:
-	var margin := Config.r_max(n) * Config.MACRO_ORG_SCALE
+# R-38: la deriva no sale del área central. Así ningún organismo se arrima a
+# los bordes de la pantalla aunque el mundo lógico sea más grande.
+func _clamp_to_safe_rect(position: Vector2) -> Vector2:
+	var rect := Config.world_safe_rect()
 	return Vector2(
-		clampf(position.x, margin, Config.WORLD_SIZE.x - margin),
-		clampf(position.y, margin, Config.WORLD_SIZE.y - margin)
+		clampf(position.x, rect.position.x, rect.end.x),
+		clampf(position.y, rect.position.y, rect.end.y)
 	)
 
 

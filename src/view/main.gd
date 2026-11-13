@@ -40,6 +40,16 @@ const MICRO_FIT_MARGIN := 0.8
 # 3.0 agranda los organismos en Macro sin tocar el zoom de Micro.
 const MACRO_DEBUG_SCALE := 3.0
 
+# R-38: balanceo cosmético de Macro. Cada organismo flota alrededor de su
+# posición lógica; es solo dibujo y no cambia selección, modelo ni audio.
+# La amplitud está en unidades de mundo y el período ronda los 14 s.
+const MACRO_FLOAT_AMPLITUDE := 10.0
+const MACRO_FLOAT_SPEED := 0.45
+const MACRO_FLOAT_VERTICAL_SPEED := 0.33
+const MACRO_FLOAT_PHASE_STEP := 1.7
+const MACRO_FLOAT_PHASE_RATIO := 1.31
+const MACRO_FLOAT_VERTICAL_RATIO := 0.65
+
 @onready var _tick_label: Label = $Overlay/TickLabel
 @onready var _beat_label: Label = $Overlay/BeatLabel
 @onready var _scale_label: Label = $Overlay/ScaleLabel
@@ -74,6 +84,10 @@ var _views: Dictionary = {}
 var _buses: Dictionary = {}
 var _bridges_view: BridgesView
 var _spawn_view: SpawnViewScript
+# Tiempo visual del balanceo y offsets por organismo para que los puentes
+# sigan el mismo vaivén que los nodos.
+var _visual_time := 0.0
+var _float_offsets: Dictionary = {}
 
 
 func _ready() -> void:
@@ -174,6 +188,7 @@ func _process(delta: float) -> void:
 		if organism != null:
 			organism.session.update(_stick, delta)
 	_world.update(delta)
+	_visual_time += delta
 	_update_fades()
 	_update_zoom(delta)
 	_update_buses(delta)
@@ -569,13 +584,19 @@ func _layout_views() -> void:
 	_world_layer.scale = Vector2(camera_scale, camera_scale)
 	_world_layer.position = size * 0.5 - center * camera_scale
 
+	# R-38: el vaivén se apaga al entrar a Micro y vuelve al salir. Los puentes
+	# reciben el mismo offset para no despegarse de los nodos.
+	var float_strength := 1.0 - t
+	_float_offsets.clear()
 	for organism in _world.organisms:
+		var offset := _float_offset(organism, _visual_time) * float_strength
+		_float_offsets[organism.id] = offset
 		var view: OrganismView = _views.get(organism.id)
 		if view == null:
 			continue
 		var is_selected := organism == selected
 		view.visible = true
-		view.position = organism.position
+		view.position = organism.position + offset
 		view.scale = Vector2.ONE * view_scale
 		# El aura del seleccionado se apaga en la primera mitad del zoom: si no,
 		# al agrandarse la cámara queda un círculo enorme alrededor del organismo.
@@ -584,6 +605,18 @@ func _layout_views() -> void:
 		# R-22: las flechas de arrastre solo tienen sentido en Micro con B2
 		# apretado sobre el organismo enfocado.
 		view.set_drag_hint(is_selected and _mode == MODE_MICRO and organism.session.is_dragging())
+	_bridges_view.set_float_offsets(_float_offsets)
+
+
+# R-38: vaivén lento y desfasado por organismo. Dos senos de frecuencia
+# distinta evitan que el movimiento se lea como una órbita perfecta.
+func _float_offset(organism: OrganismState, time: float) -> Vector2:
+	var phase := float(organism.id) * MACRO_FLOAT_PHASE_STEP
+	return Vector2(
+		sin(time * MACRO_FLOAT_SPEED + phase) * MACRO_FLOAT_AMPLITUDE,
+		cos(time * MACRO_FLOAT_VERTICAL_SPEED + phase * MACRO_FLOAT_PHASE_RATIO)
+			* MACRO_FLOAT_AMPLITUDE * MACRO_FLOAT_VERTICAL_RATIO
+	)
 
 
 # Suaviza el arranque y la llegada de la cámara. La forma no está fijada por la

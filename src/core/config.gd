@@ -37,6 +37,9 @@ const EDGE_CURVATURE_N2_MAX := 0.35
 const MAX_ORGANISMS := 5
 const MAX_BRIDGES := 6
 const WORLD_SIZE := Vector2(2400.0, 1350.0)
+# R-38: los organismos viven en el 70% central del mundo para no quedar
+# pegados a los bordes de la pantalla en Macro. El margen es por lado.
+const WORLD_SAFE_MARGIN := 0.15
 const MIN_ORG_DISTANCE := 350.0
 const DRIFT_MAX_SPEED := 6.0
 const MACRO_ORG_SCALE := 0.3
@@ -95,6 +98,12 @@ const INPUT_ACTIONS := [
 # Los 4 botones, separados del joystick: el router los lee por flanco y las
 # direcciones por nivel.
 const BUTTON_ACTIONS := ["btn_1", "btn_2", "btn_3", "btn_4"]
+
+
+# R-38: rectángulo central donde pueden vivir y derivar los organismos.
+static func world_safe_rect() -> Rect2:
+	var margin := WORLD_SIZE * WORLD_SAFE_MARGIN
+	return Rect2(margin, WORLD_SIZE - margin * 2.0)
 
 
 # Radio máximo del organismo: crece con la cantidad de pulsos (R_MAX(n)).

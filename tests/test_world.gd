@@ -1,7 +1,8 @@
-# Test de la siembra en Macro (R-33): T-17 y T-23.
+# Test de la siembra en Macro (R-33): T-17 y T-23, y de la deriva (R-38): T-27.
 # Verifica que n se recorta a [N_MIN, N_MAX] al cambiarlo en vivo, que la
 # posición elegida respeta MIN_ORG_DISTANCE cuando hay lugar, que el tope de
 # organismos produce rechazo y que la carga de B2 y su enfriamiento se respetan.
+# T-27 comprueba que la siembra y la deriva se mantienen en el área central.
 # Usa semillas fijas e inyectadas.
 # Contrato: `extends RefCounted` con `run() -> Array[Dictionary]`.
 
@@ -9,7 +10,7 @@ extends RefCounted
 
 
 func run() -> Array[Dictionary]:
-	return [_t17(), _t23()]
+	return [_t17(), _t23(), _t27()]
 
 
 func _t17() -> Dictionary:
@@ -162,6 +163,61 @@ func _t23() -> Dictionary:
 		"ok": true,
 		"detail": "la carga cancela al soltar y el enfriamiento deja ajustar los nodos",
 	}
+
+
+# R-38: la siembra y la deriva viven en el área central, no en todo el mundo.
+# Se simulan 120 s con tres organismos para que la caminata aleatoria recorra
+# el rectángulo y no se acerque a los bordes.
+func _t27() -> Dictionary:
+	var rect := Config.world_safe_rect()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 500
+	for i in 2000:
+		if not _inside_rect(rect, World.random_world_point(rng)):
+			return _fail_t27("random_world_point salió del área central")
+
+	var world := _make_world(501)
+	world.add_organism(Config.N_DEFAULT, rect.position + rect.size * Vector2(0.2, 0.2))
+	world.add_organism(Config.N_DEFAULT, rect.position + rect.size * Vector2(0.8, 0.2))
+	world.add_organism(Config.N_DEFAULT, rect.position + rect.size * Vector2(0.5, 0.8))
+	var before: Array[Vector2] = []
+	for organism in world.organisms:
+		if not _inside_rect(rect, organism.position):
+			return _fail_t27("la siembra puso un organismo fuera del área central")
+		before.append(organism.position)
+
+	for i in 120 * 60:
+		world.update(1.0 / 60.0)
+
+	var moved := false
+	for i in world.organisms.size():
+		var organism := world.organisms[i]
+		if not _inside_rect(rect, organism.position):
+			return _fail_t27("la deriva sacó un organismo del área central")
+		if not organism.position.is_equal_approx(before[i]):
+			moved = true
+		for j in range(i + 1, world.organisms.size()):
+			var distance := organism.position.distance_to(world.organisms[j].position)
+			if distance < Config.MIN_ORG_DISTANCE - 1e-3:
+				return _fail_t27("la deriva acercó dos organismos a %.1f (< %.1f)" % [
+					distance, Config.MIN_ORG_DISTANCE
+				])
+	if not moved:
+		return _fail_t27("la deriva no movió ningún organismo")
+
+	return _ok("T-27", "la siembra y la deriva se mantienen en el área central y respetan MIN_ORG_DISTANCE")
+
+
+func _inside_rect(rect: Rect2, point: Vector2) -> bool:
+	var eps := 1e-3
+	return (
+		point.x >= rect.position.x - eps and point.x <= rect.end.x + eps
+		and point.y >= rect.position.y - eps and point.y <= rect.end.y + eps
+	)
+
+
+func _fail_t27(detail: String) -> Dictionary:
+	return {"id": "T-27", "ok": false, "detail": detail}
 
 
 func _fail_t23(detail: String) -> Dictionary:
