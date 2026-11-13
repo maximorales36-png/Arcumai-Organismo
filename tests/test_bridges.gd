@@ -1,8 +1,8 @@
 # Tests de puentes (R-27, R-28): T-11 y T-12.
 # T-11: un disparo no-eco del nodo emisor produce exactamente un eco en el nodo
 # receptor a T + BRIDGE_DELAY_TICKS, y el eco no encola otros ecos.
-# T-12: los topes se respetan y disolver un organismo descarta sus puentes y
-# ecos pendientes sin error.
+# T-12: no hay tope global de puentes, un par ordenado no se duplica, el tope
+# de organismos se respeta y disolver descarta puentes y ecos sin error.
 # Contrato: `extends RefCounted` con `run() -> Array[Dictionary]`.
 
 extends RefCounted
@@ -55,13 +55,14 @@ func _t11() -> Dictionary:
 
 
 func _t12() -> Dictionary:
-	# Tope de puentes.
+	# R-28: sin tope global se pueden acumular muchos puentes; el único límite
+	# es un puente por par ordenado.
 	var network := BridgeNetwork.new()
-	for i in Config.MAX_BRIDGES:
+	for i in 20:
 		if not network.add(Bridge.new(1, 0, i + 2, 0)):
-			return _fail("T-12", "no se pudo llegar a MAX_BRIDGES")
-	if network.add(Bridge.new(1, 0, 999, 0)):
-		return _fail("T-12", "se superó MAX_BRIDGES")
+			return _fail("T-12", "no se pudo agregar el puente %d" % i)
+	if network.count() != 20:
+		return _fail("T-12", "se perdió algún puente al pasar de 6")
 
 	# Un puente por par ordenado; A->B y B->A pueden coexistir.
 	var pair := BridgeNetwork.new()
@@ -109,7 +110,7 @@ func _t12() -> Dictionary:
 	if _rejections != 1:
 		return _fail("T-12", "B2 no rechazó con MAX_ORGANISMS alcanzado")
 
-	return _ok("T-12", "MAX_BRIDGES y MAX_ORGANISMS se respetan; disolver descarta puentes y ecos")
+	return _ok("T-12", "sin tope de puentes, un par ordenado no se duplica; MAX_ORGANISMS se respeta y disolver descarta puentes y ecos")
 
 
 func _count_rejection() -> void:

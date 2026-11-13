@@ -51,6 +51,16 @@ func on_model_rebuilt() -> void:
 		selection_changed.emit(selected)
 
 
+# R-32: al entrar a Micro la selección no debe quedar sobre el nodo origen,
+# para que el anillo de selección no tape la marca del origen. Si coincide, la
+# selección pasa al nodo siguiente; el origen no se mueve.
+func ensure_selection_off_origin() -> void:
+	if selected != _model.origin:
+		return
+	selected = (selected + 1) % _model.n
+	selection_changed.emit(selected)
+
+
 # Al entrar o salir de Micro se cortan los gestos a medias: si B2 o B4
 # quedaron apretados, no deben seguir actuando al volver a la vista.
 func reset_gestures() -> void:

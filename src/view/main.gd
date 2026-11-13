@@ -154,8 +154,10 @@ func _start_session() -> void:
 	_micro_zoom_target = _micro_zoom
 	_action_label.text = "última acción: (ninguna)"
 	_note_label.text = "última nota: (ninguna)"
-	_world.add_organism(Config.N_DEFAULT)
+	var organism := _world.add_organism(Config.N_DEFAULT)
 	_world.select(0)
+	# R-32: al arrancar en Micro la selección no se apoya en el origen.
+	organism.session.ensure_selection_off_origin()
 	_reset.note_activity()
 
 	_update_focus_targets()
@@ -377,6 +379,8 @@ func _enter_micro() -> void:
 	_zoom_target = 1.0
 	_world.reset_gestures()
 	organism.session.reset_gestures()
+	# R-32: al entrar, la selección nunca queda sobre el nodo origen.
+	organism.session.ensure_selection_off_origin()
 	_update_focus_targets()
 	_layout_views()
 	_update_labels()
@@ -396,7 +400,7 @@ func _exit_micro() -> void:
 
 func _on_organism_added(organism: OrganismState) -> void:
 	var view := OrganismView.new()
-	view.setup(organism.model, organism.family)
+	view.setup(organism.model, organism.hue)
 	view.set_brightness(organism.session.brightness())
 	_world_layer.add_child(view)
 	_views[organism.id] = view
@@ -447,7 +451,7 @@ func _on_organism_removed(organism: OrganismState) -> void:
 func _on_organism_rebuilt(organism: OrganismState) -> void:
 	var view: OrganismView = _views.get(organism.id)
 	if view != null:
-		view.setup(organism.model, organism.family)
+		view.setup(organism.model, organism.hue)
 	_layout_views()
 	_update_labels()
 
@@ -659,14 +663,14 @@ func _update_status_label() -> void:
 	var progress := 0.0
 	if _mode == MODE_MACRO and _world.is_dissolving() and organism != null:
 		text = "borrando"
-		color = OrganismView.family_node_color(organism.family)
+		color = OrganismView.node_color_for_hue(organism.hue)
 		progress = _world.dissolve_progress()
 	elif _mode == MODE_MACRO and (_world.is_spawn_charging() or _world.is_spawning()):
 		text = "sembrando"
 		if _world.is_spawning() and organism != null:
-			color = OrganismView.family_node_color(organism.family)
+			color = OrganismView.node_color_for_hue(organism.hue)
 		else:
-			color = OrganismView.family_node_color(_world.next_family())
+			color = OrganismView.node_color_for_hue(_world.next_hue())
 		progress = _world.spawn_charge_progress()
 	_status_label.visible = text != ""
 	if text == "":

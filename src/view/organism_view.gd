@@ -89,10 +89,11 @@ var _shake_whole := false
 var _shake_left := 0.0
 
 
-func setup(model: OrganismModel, family: int = 0) -> void:
+func setup(model: OrganismModel, hue: float = 0.38) -> void:
 	_model = model
-	# Cada familia tiene su matiz (DISENO 5.1): las 3 quedan separadas 0,24.
-	_base_hue = family_hue(family)
+	# R-24: el matiz viene del organismo, no de la familia: dos organismos de
+	# la misma familia pueden verse de colores distintos.
+	_base_hue = fposmod(hue, 1.0)
 	_flash.resize(model.n)
 	_flash.fill(0.0)
 	_trail.clear()
@@ -363,20 +364,17 @@ func _pulse_color() -> Color:
 	return Color.from_hsv(fposmod(_base_hue + 0.08, 1.0), 0.25, lerpf(0.40, 1.0, _brightness_factor()))
 
 
-# Matiz de la familia (DISENO 5.1): las 3 quedan separadas 0,24. La comparten
-# la vista del organismo y la de los puentes para que el color sea el mismo.
-static func family_hue(family: int) -> float:
-	return fposmod(0.38 + 0.24 * float(family), 1.0)
+# R-24: color del pulso de un organismo a partir de su matiz. La comparten la
+# vista del organismo y la de los puentes para que el filamento sea del mismo
+# color que su origen.
+static func pulse_color_for_hue(hue: float) -> Color:
+	return Color.from_hsv(fposmod(hue + 0.08, 1.0), 0.25, 1.0)
 
 
-static func family_pulse_color(family: int) -> Color:
-	return Color.from_hsv(fposmod(family_hue(family) + 0.08, 1.0), 0.25, 1.0)
-
-
-# Color de los nodos de una familia: lo usan el aviso de borrado y el destello
-# de siembra para anticipar el color del organismo.
-static func family_node_color(family: int) -> Color:
-	return Color.from_hsv(family_hue(family), 0.45, 0.95)
+# Color de los nodos: lo usan el aviso de borrado y el destello de siembra para
+# anticipar el matiz del organismo.
+static func node_color_for_hue(hue: float) -> Color:
+	return Color.from_hsv(fposmod(hue, 1.0), 0.45, 0.95)
 
 
 # La cola usa el matiz saturado: a baja opacidad el color pálido se ve gris.

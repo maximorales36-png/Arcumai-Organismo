@@ -39,7 +39,7 @@ func _draw() -> void:
 	if _world == null:
 		return
 	var progress := _world.spawn_charge_progress()
-	var color := OrganismView.family_node_color(_world.next_family())
+	var color := OrganismView.node_color_for_hue(_world.next_hue())
 	var pulse := 1.0 + PULSE_DEPTH * sin(_time * TAU * PULSE_HZ)
 	var halo := lerpf(HALO_RADIUS_MIN, HALO_RADIUS_MAX, progress) * pulse
 	var core := lerpf(CORE_RADIUS_MIN, CORE_RADIUS_MAX, progress) * pulse

@@ -291,6 +291,12 @@ Con B2 mantenido (sembrando), presionar B4 cancela la siembra.
 - Suben todos los trazos: hifas (`EDGE_WIDTH` 3.4), puentes (`FILAMENT_WIDTH` 3.6), anillo de selección, flechas de arrastre, aura, onda de disparo, anillo de siembra y radio de los ecos.
 - También crecen nodos, origen, cabeza del pulso y motas de flujo.
 
+**2026-11-13 (puentes sin tope, colores únicos y selección en Micro)**
+- Los puentes ya no tienen tope global: se puede conectar cualquier par ordenado nuevo, aunque la red ya tenga muchos filamentos. Sigue vigente un solo puente por par (A, B) y repetir el gesto lo quita.
+- El matiz visual deja de depender de la familia de sonido (eran 3 matices para hasta 5 organismos). Ahora cada organismo recibe un matiz propio de una secuencia de ángulo áureo y ningún matiz se reutiliza hasta el reinicio, aunque el organismo se disuelva. Los puentes y el destello de siembra usan ese mismo matiz. Esto reemplaza el criterio de DISENO 5.1 («matiz visual según familia»); la familia sigue definiendo el sonido.
+- Al entrar a Micro, si el nodo seleccionado es el origen, la selección pasa al nodo siguiente. Así el anillo de selección no tapa la marca del origen y el origen no se mueve solo. El tap de B2 sigue marcando origen.
+- Se agregan T-28 (matices únicos por sesión) y T-29 (selección fuera del origen al entrar a Micro).
+
 ## 10. Fuera de alcance v1
 
 - Ciclo elástico (el ciclo dura lo que dicta la geometría).

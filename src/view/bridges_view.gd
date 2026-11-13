@@ -47,7 +47,7 @@ func _draw() -> void:
 			continue
 		var from := _node_world(source, bridge.from_node)
 		var to := _node_world(target, bridge.to_node)
-		var color := OrganismView.family_pulse_color(source.family)
+		var color := OrganismView.pulse_color_for_hue(source.hue)
 		draw_polyline(_filament(from, to), Color(color, FILAMENT_ALPHA), FILAMENT_WIDTH, true)
 	for echo in _world.bridges.echoes:
 		_draw_echo(echo)
@@ -67,7 +67,7 @@ func _draw_echo(echo: Dictionary) -> void:
 	var now := float(_clock.tick) + _clock.fraction()
 	var u := clampf((now - start) / delay, 0.0, 1.0)
 	var position := _point_on(from, to, u)
-	var color := OrganismView.family_pulse_color(source.family)
+	var color := OrganismView.pulse_color_for_hue(source.hue)
 	draw_circle(position, ECHO_RADIUS * ECHO_HALO, Color(color, 0.16))
 	draw_circle(position, ECHO_RADIUS, Color(color, ECHO_ALPHA))
 

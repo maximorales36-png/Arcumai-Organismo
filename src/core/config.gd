@@ -35,7 +35,8 @@ const EDGE_CURVATURE_N2_MAX := 0.35
 
 # --- Mundo ---
 const MAX_ORGANISMS := 5
-const MAX_BRIDGES := 6
+# R-28: los puentes no tienen tope global; solo se impide repetir un par
+# ordenado (A, B).
 const WORLD_SIZE := Vector2(2400.0, 1350.0)
 # R-38: los organismos viven en el 64% central del mundo para no quedar
 # pegados a los bordes de la pantalla en Macro. El margen es por lado y deja

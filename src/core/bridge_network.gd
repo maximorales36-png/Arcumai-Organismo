@@ -29,9 +29,10 @@ func has(from_id: int, to_id: int) -> bool:
 	return find(from_id, to_id) != null
 
 
-# R-28: máximo un puente por par ordenado y MAX_BRIDGES en total.
+# R-28: máximo un puente por par ordenado. No hay tope global: cada par nuevo
+# puede conectarse aunque ya haya muchos puentes en la red.
 func can_add(from_id: int, to_id: int) -> bool:
-	return not has(from_id, to_id) and bridges.size() < Config.MAX_BRIDGES
+	return not has(from_id, to_id)
 
 
 func add(bridge: Bridge) -> bool:

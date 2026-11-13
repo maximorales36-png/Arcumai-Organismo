@@ -13,6 +13,9 @@ var family: int = 0
 var color: int = 0
 var color_tonic: int = 0
 var color_scale: Array = []
+# R-24: matiz visual propio de la sesión. Es independiente del color
+# pentatónico y no se repite entre organismos, aunque uno se disuelva.
+var hue: float = 0.38
 var model: OrganismModel
 var session: MicroSession
 var position := Vector2.ZERO

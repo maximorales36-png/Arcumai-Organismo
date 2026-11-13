@@ -24,6 +24,9 @@ var organisms: Array[OrganismState] = []
 var selected: int = 0
 # R-24: tonalidad madre de la sesión y colores pentatónicos disponibles.
 var palette: ScalePalette
+# R-24: matices visuales de la sesión. No se liberan al disolver: un color
+# usado no vuelve a aparecer hasta el reinicio.
+var hues: HuePalette
 # R-27/R-28: puentes dirigidos y su cola de ecos. La vista los lee para dibujar.
 var bridges := BridgeNetwork.new()
 
@@ -49,6 +52,9 @@ func _init(rng: RandomNumberGenerator) -> void:
 	# R-24: la tonalidad madre se sortea una vez por sesión; los colores se
 	# reparten entre los organismos vivos.
 	palette = ScalePalette.random(rng)
+	# El matiz inicial también se sortea: cada sesión arranca en otra zona del
+	# círculo cromático.
+	hues = HuePalette.new(rng.randf())
 
 
 # El reloj es la única fuente de tiempo musical; el mundo solo necesita el tick
@@ -118,6 +124,12 @@ func next_family() -> int:
 	return _next_family
 
 
+# R-24: matiz que recibirá el próximo organismo. El destello de siembra lo usa
+# para anticipar el color; no consume la secuencia.
+func next_hue() -> float:
+	return hues.next_hue()
+
+
 func is_dissolving() -> bool:
 	return _dissolving
 
@@ -146,6 +158,9 @@ func add_organism(node_count: int, at: Vector2 = Vector2.INF) -> OrganismState:
 	organism.color = _take_color()
 	organism.color_tonic = palette.root_for(organism.color)
 	organism.color_scale = palette.scale_for(organism.color)
+	# R-24: el matiz visual se consume una sola vez por organismo y no vuelve
+	# a quedar libre al disolverse.
+	organism.hue = hues.take_hue()
 	organism.model = OrganismModel.new(organism.id, node_count, _tick, _rng)
 	organism.session = MicroSession.new(organism.model)
 	organism.position = at if at != Vector2.INF else pick_position(_positions(), _rng)
@@ -284,7 +299,8 @@ func reset_gestures() -> void:
 
 
 # R-28: B3 mantenido + dirección. El vecino se elige con la misma regla que
-# R-30; si el puente ya existe se quita, y si no hay lugar se rechaza.
+# R-30; si el puente ya existe se quita. Sin tope global, el único rechazo es
+# no tener vecino en esa dirección.
 func connect_toward(direction: Vector2) -> void:
 	if _spawn_charging or _spawning or _dissolving:
 		return
@@ -297,9 +313,6 @@ func connect_toward(direction: Vector2) -> void:
 		return
 	var target := organisms[target_index]
 	if bridges.remove(source.id, target.id):
-		return
-	if not bridges.can_add(source.id, target.id):
-		rejected.emit()
 		return
 	bridges.add(make_bridge(source, target))
 

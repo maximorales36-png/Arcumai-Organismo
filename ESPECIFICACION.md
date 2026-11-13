@@ -22,7 +22,6 @@ Valores iniciales. Los marcados *ajustable* se afinan a oído o a ojo, sin tocar
 | `MIN_NODE_DIST` | 18 | unidades locales; distancia mínima entre nodos |
 | `R_MAX(n)` | `100 + 15 * (n - 2)` | radio máximo del organismo, unidades locales |
 | `MAX_ORGANISMS` | 5 | ajustable |
-| `MAX_BRIDGES` | 6 | ajustable |
 | `BRIDGE_DELAY_TICKS` | 2 | ajustable |
 | `VOICE_CAP` | 16 | ajustable |
 | `FAMILY_COUNT` / `VARIANT_COUNT` | 3 / 4 | familias de sonido y variantes por familia |
@@ -119,7 +118,7 @@ Clase `OrganismModel` (`RefCounted`). No conoce nodos de escena ni sonido: emite
 ## 4. Sonido
 
 - **R-23** **Altura.** `h = clamp(-(y_local / R_MAX(n)), -1, 1)` (arriba = positivo). `grado = round((h + 1) / 2 * (PITCH_SPAN_DEGREES - 1))`. `semitonos(grado) = 12 * (grado div len(escala)) + escala[grado mod len(escala)]`. `midi = BASE_MIDI(n) + raíz_del_color + semitonos(grado)`. `BASE_MIDI(n)` solo cambia de octava. `pitch_scale = 2 ^ ((midi - SAMPLE_ROOT_MIDI) / 12)`.
-- **R-24** **Tonalidad madre y colores.** La sesión sortea una tonalidad madre mayor (tónica entera entre 0 y 11) al iniciar y no cambia durante la sesión. Cada organismo recibe uno de los cinco colores pentatónicos de la tabla de la sección 1, distinto del de todos los organismos vivos; al disolverse, su color queda libre. La raíz de cada color es `(tónica de la madre + grado) mod 12`; sus notas, transportadas a la madre, pertenecen siempre a la escala mayor.
+- **R-24** **Tonalidad madre y colores.** La sesión sortea una tonalidad madre mayor (tónica entera entre 0 y 11) al iniciar y no cambia durante la sesión. Cada organismo recibe uno de los cinco colores pentatónicos de la tabla de la sección 1, distinto del de todos los organismos vivos; al disolverse, su color queda libre. La raíz de cada color es `(tónica de la madre + grado) mod 12`; sus notas, transportadas a la madre, pertenecen siempre a la escala mayor. El matiz visual es independiente del color pentatónico: cada organismo de la sesión recibe un matiz propio y ninguno se reutiliza hasta el reinicio, aunque el organismo se disuelva.
 - **R-25** **Familias y variantes.** 3 familias con 4 variantes cada una, en `res://audio/<familia>/<variante>.wav`; la variante `nota` está grabada en C4. Un organismo nuevo recibe la familia siguiente en rotación; cada nodo tiene una variante (empieza en `VARIANT_PITCHED`). B3 en Micro cicla la variante del nodo seleccionado en el orden `nota → cross-stick → bombo → silencio`. La variante `nota` se afina con R-23; `cross-stick` y `bombo` suenan a altura fija; `silencio` no gasta voz y solo deja el flash visual. Hasta que Maxi aporte las muestras, el agente genera placeholders sintetizados por script y los guarda en `res://audio/placeholder/`.
 - **R-26** **Brillo.** Cada organismo tiene `brillo` (0 a 1, `BRIGHTNESS_DEFAULT`). Su bus de audio lleva un filtro pasabajos con `cutoff_hz = 800 * 20 ^ brillo` (800 Hz a 16 kHz). El brillo no se resetea al cambiar de vista. El mismo valor se usa en la vista: bajarlo apaga el dibujo del organismo y subirlo por encima de 0.75 abre el halo.
 - **R-29** **Voces.** Un pool de `VOICE_CAP` reproductores. Si todos están ocupados, se roba la voz más antigua. Cada disparo (nodo o eco) usa una voz.
@@ -131,14 +130,14 @@ Clase `OrganismModel` (`RefCounted`). No conoce nodos de escena ni sonido: emite
   - Se crea con B3 mantenido + dirección hacia el organismo vecino (misma regla de vecindad que R-30).
   - `s` = nodo de A más cercano al centro de B; `d` = nodo de B más cercano al centro de A (en coordenadas de mundo, calculados al crear y fijos después).
   - Máximo un puente por par ordenado (A, B). Repetir el gesto sobre un puente existente lo **quita**.
-  - Puentes A→B y B→A pueden coexistir. Máximo `MAX_BRIDGES` en total; si se supera, se aplica el rechazo (R-31).
+  - Puentes A→B y B→A pueden coexistir. No hay tope global de puentes: solo se impide repetir un par ordenado.
   - Al disolver un organismo se eliminan sus puentes.
 
 ## 6. Input y respuesta
 
 - **R-30** **Joystick digital, selección por vecindad.** Se lee como vector de 8 direcciones. Cada empuje mueve la selección al candidato **más cercano** cuyo ángulo respecto del joystick no supere los 60°; a igual distancia gana el de menor ángulo. Si no hay candidato, se aplica el rechazo (R-31). Mantener el joystick repite el paso: primera repetición a `NAV_REPEAT_FIRST_MS`, siguientes cada `NAV_REPEAT_MS`. La regla vale para nodos (Micro) y organismos (Macro).
-- **R-31** **Rechazo.** Toda acción imposible (sin vecino, tope de organismos, tope de puentes, disolver el último organismo) produce una respuesta de rechazo: un sonido corto, grave y bajo (≈ -18 dB) y un temblor visual de 150 ms sobre el elemento seleccionado. Ningún botón puede quedar sin respuesta.
-- **R-32** **Gestos con B2 en Micro.** Se decide al soltar B2: si durante la pulsación el joystick se movió, fue arrastre (R-22) y no cambia el origen; si no se movió, es un tap y el nodo seleccionado pasa a ser origen (R-19). No hay umbral de tiempo.
+- **R-31** **Rechazo.** Toda acción imposible (sin vecino, tope de organismos, disolver el último organismo) produce una respuesta de rechazo: un sonido corto, grave y bajo (≈ -18 dB) y un temblor visual de 150 ms sobre el elemento seleccionado. Ningún botón puede quedar sin respuesta.
+- **R-32** **Gestos con B2 en Micro.** Se decide al soltar B2: si durante la pulsación el joystick se movió, fue arrastre (R-22) y no cambia el origen; si no se movió, es un tap y el nodo seleccionado pasa a ser origen (R-19). No hay umbral de tiempo. Al entrar a Micro la selección no queda sobre el nodo origen: si coincidiera, pasa al nodo siguiente; el origen no se mueve.
 - **R-33** **Siembra (Macro, B2).** Al apretar B2 empieza una carga de `SPAWN_HOLD_MS` con un destello que crece en el punto de aparición y el aviso «sembrando» abajo al centro. Al completarse se crea un organismo con `N_SPAWN` y ya suena; mientras B2 siga apretado, joystick izquierda/derecha cambia `n` en pasos de 1 (recortado a `[N_MIN, N_MAX]`), regenerando la geometría con la misma semilla para que el cambio sea fluido; soltar B2 confirma. Si se suelta antes de completar la carga, no se crea nada. B4 durante la carga o la siembra cancela y, si el organismo ya apareció, lo elimina. Al cambiar `n` se recalculan `C`, `t` y `S`, el ancla se recalcula como en R-17 (próximo múltiplo de `TICKS_PER_BEAT` estrictamente posterior al tick actual) y se reinician los `fired`. Posición: entre 20 candidatas al azar dentro del mundo, la que maximiza la distancia mínima a los organismos existentes. Después de crear un organismo, B2 no puede sembrar otro durante `SPAWN_COOLDOWN_S`; durante ese enfriamiento B2 entra en modo ajuste y el joystick izquierda/derecha cambia `n` del organismo seleccionado. Si B2 sigue apretado al terminar el enfriamiento, la carga arranca sola. Si ya hay `MAX_ORGANISMS`, rechazo.
 - **R-34** **Disolver (Macro, B4).** Al apretar B4, el organismo seleccionado empieza a desvanecerse; si se mantiene `DISSOLVE_HOLD_MS`, se elimina; si se suelta antes, se recupera con animación. No se puede disolver el último. Mientras se mantiene B4, la vista muestra «borrando» abajo al centro con el color del organismo.
 - **R-35** **Filtro de timbre (Micro, B4 mantenido).** Joystick arriba/abajo ajusta `brillo` a `BRIGHTNESS_SPEED` por segundo, recortado a `[0, 1]`. El mismo valor mueve el pasabajos del bus y el brillo visual del organismo.
@@ -163,7 +162,7 @@ Se ejecutan con `godot --headless --script res://tests/run_tests.gd`. Semilla fi
 | T-09 | R-17 | Dos organismos (n=3 y n=5) con el mismo ancla: sus orígenes coinciden cada 60 ticks (`mcm(12, 20)`) |
 | T-10 | R-19 | `set_origin` conserva el multiconjunto de diferencias entre disparos consecutivos del ciclo (es una rotación) y el período `C` |
 | T-11 | R-27 | Un disparo no-eco de `s` produce exactamente un eco en `d` a `T + BRIDGE_DELAY_TICKS`; el eco no encola otros ecos |
-| T-12 | R-27/R-28 | Disolver un organismo descarta ecos pendientes sin error; los topes (`MAX_BRIDGES`, `MAX_ORGANISMS`) se respetan |
+| T-12 | R-27/R-28 | Disolver un organismo descarta ecos pendientes sin error; no hay tope de puentes, un par ordenado no se duplica y `MAX_ORGANISMS` se respeta |
 | T-13 | R-23 | Para todo `n`, tonalidad madre y color: `midi` dentro de `[24, 96]`; las notas pertenecen al color del organismo; el grado es monótono no decreciente respecto de la altura del nodo |
 | T-14 | R-29 | Nunca hay más de `VOICE_CAP` voces activas; el robo toma la más antigua |
 | T-15 | R-02 | Con deltas irregulares (incluido uno de varios ticks), el total de ticks emitidos `== floor(tiempo_total / TICK_SEC)` y llegan en orden |
@@ -177,6 +176,8 @@ Se ejecutan con `godot --headless --script res://tests/run_tests.gd`. Semilla fi
 | T-24 | R-25 | B3 en Micro recorre nota, cross-stick, bombo y silencio; el silencio es una variante válida |
 | T-25 | R-24 | Para toda tonalidad madre y color, las notas (intervalos y MIDI absoluto) pertenecen a la escala mayor; los colores se reparten sin repetirse entre organismos vivos y se liberan al disolver |
 | T-26 | R-19/R-22/R-32/R-35 | B2 en Micro arrastra el nodo y, si no hubo joystick, marca origen; B4 ajusta el filtro y deja de responder al soltar |
+| T-28 | R-24 | Los matices visuales de los organismos no se repiten dentro de la sesión, ni siquiera después de disolver |
+| T-29 | R-32 | Al entrar a Micro la selección no queda sobre el nodo origen y el origen no se mueve |
 | T-27 | R-38 | La siembra y la deriva se mantienen dentro del área central (`WORLD_SAFE_MARGIN`), respetan `MIN_ORG_DISTANCE` y la deriva mueve |
 
 ## 8. Verificaciones manuales
