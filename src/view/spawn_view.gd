@@ -14,7 +14,7 @@ const PULSE_HZ := 3.0
 const PULSE_DEPTH := 0.08
 const HALO_ALPHA_MIN := 0.05
 const HALO_ALPHA_MAX := 0.30
-const RING_WIDTH := 2.5
+const RING_WIDTH := 3.2
 
 var _world: World
 var _time := 0.0

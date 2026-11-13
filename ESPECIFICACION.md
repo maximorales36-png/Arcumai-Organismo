@@ -43,7 +43,7 @@ Valores iniciales. Los marcados *ajustable* se afinan a oído o a ojo, sin tocar
 | `BRIGHTNESS_DEFAULT` | 0.8 | rango 0 a 1 |
 | `BRIGHTNESS_SPEED` | 0.8 | por segundo con joystick a fondo |
 | `WORLD_SIZE` | (2400, 1350) | unidades de mundo |
-| `WORLD_SAFE_MARGIN` | 0.15 | margen por lado del área central donde viven los organismos |
+| `WORLD_SAFE_MARGIN` | 0.18 | margen por lado del área central donde viven los organismos |
 | `MIN_ORG_DISTANCE` | 350 | separación mínima entre organismos |
 | `DRIFT_MAX_SPEED` | 6 | unidades de mundo/s |
 | `MACRO_ORG_SCALE` | 0.3 | escala de dibujo en Macro |

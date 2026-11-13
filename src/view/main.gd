@@ -27,8 +27,8 @@ const REJECT_DB := -18.0
 const REJECT_FREQ_HZ := 110.0
 const REJECT_SEC := 0.09
 
-# Escala aparente de Micro: la misma de M4/M5, para poder juzgar el pulso.
-const MICRO_VIEW_SCALE := 3.0
+# Escala aparente de Micro: agranda el organismo sin tocar la escala de Macro.
+const MICRO_VIEW_SCALE := 3.6
 # Fracción del medio-pantalla que el organismo puede ocupar antes de que la
 # cámara retroceda. Con 0.8 el encuadre de siempre no cambia y la cámara solo
 # se aleja cuando un nodo se arrastra hasta el borde.
@@ -37,8 +37,8 @@ const MICRO_FIT_MARGIN := 0.8
 # multiplicador cosmético mantiene legibles los nodos en la ventana de
 # desarrollo 1280x720; la calibración final depende de la resolución del
 # arcumai (M9). La cámara de M7 anima el zoom, no cambia esta escala.
-# 3.0 agranda los organismos en Macro sin tocar el zoom de Micro.
-const MACRO_DEBUG_SCALE := 3.0
+# 3.8 agranda los organismos en Macro sin tocar el tamaño aparente de Micro.
+const MACRO_DEBUG_SCALE := 3.8
 
 # R-38: balanceo cosmético de Macro. Cada organismo flota alrededor de su
 # posición lógica; es solo dibujo y no cambia selección, modelo ni audio.

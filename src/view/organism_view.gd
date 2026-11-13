@@ -12,12 +12,12 @@ extends Node2D
 # El suavizado de R-21 es visual: constante de tiempo de 80 ms.
 const SMOOTH_TIME := 0.08
 
-const NODE_RADIUS := 9.0
-const ORIGIN_RADIUS := 12.0
+const NODE_RADIUS := 11.0
+const ORIGIN_RADIUS := 14.0
 const ORIGIN_HALO := 2.4
-const EDGE_WIDTH := 2.2
+const EDGE_WIDTH := 3.4
 
-const HEAD_RADIUS := 5.0
+const HEAD_RADIUS := 6.0
 const HEAD_HALO := 2.4
 const TRAIL_POINTS := 26
 
@@ -32,22 +32,23 @@ const ANTICIPATION_DEPTH := 0.35
 # Flash y onda al disparar.
 const FLASH_DECAY := 3.5
 const WAVE_RADIUS := 26.0
+const WAVE_WIDTH := 2.8
 
 # Motas de flujo: deriva constante por el filamento (DISENO 5.2).
 const FLOW_SPEED := 45.0
 const FLOW_DOTS := 3
-const FLOW_DOT_RADIUS := 1.6
+const FLOW_DOT_RADIUS := 2.0
 const FLOW_ALPHA := 0.35
 
 # Anillo de selección: el nodo que el joystick está apuntando (Micro).
 const SELECTION_GAP := 6.0
-const SELECTION_WIDTH := 1.5
+const SELECTION_WIDTH := 2.2
 
 # Flechas de arrastre (R-22): aparecen mientras B2 está apretado para indicar
 # que el joystick puede mover el nodo en cualquier dirección.
-const DRAG_ARROW_LENGTH := 14.0
-const DRAG_ARROW_HEAD := 5.0
-const DRAG_ARROW_WIDTH := 2.0
+const DRAG_ARROW_LENGTH := 16.0
+const DRAG_ARROW_HEAD := 6.0
+const DRAG_ARROW_WIDTH := 2.6
 const DRAG_ARROW_PULSE_HZ := 2.0
 
 # Brillo visual (R-26/R-35): el mismo parámetro que abre el filtro también
@@ -60,7 +61,7 @@ const BRIGHTNESS_FULL := 0.75
 const AURA_GAP := 14.0
 const AURA_ALPHA := 0.10
 const AURA_RING_ALPHA := 0.55
-const AURA_RING_WIDTH := 3.0
+const AURA_RING_WIDTH := 3.8
 
 # Temblor de rechazo (R-31): 150 ms sobre el nodo o el organismo seleccionado.
 const SHAKE_TIME := 0.15
@@ -283,7 +284,7 @@ func _draw_nodes() -> void:
 		if _flash[i] > 0.0:
 			# La onda se aleja y se apaga mientras el bulbo vuelve a su color.
 			var wave := 1.0 - _flash[i]
-			draw_arc(node, radius + wave * WAVE_RADIUS, 0.0, TAU, 32, Color(color, _alpha(_flash[i] * 0.7)), 2.0, true)
+			draw_arc(node, radius + wave * WAVE_RADIUS, 0.0, TAU, 32, Color(color, _alpha(_flash[i] * 0.7)), WAVE_WIDTH, true)
 		draw_circle(node, radius, color)
 
 

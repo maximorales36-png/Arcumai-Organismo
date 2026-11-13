@@ -37,9 +37,10 @@ const EDGE_CURVATURE_N2_MAX := 0.35
 const MAX_ORGANISMS := 5
 const MAX_BRIDGES := 6
 const WORLD_SIZE := Vector2(2400.0, 1350.0)
-# R-38: los organismos viven en el 70% central del mundo para no quedar
-# pegados a los bordes de la pantalla en Macro. El margen es por lado.
-const WORLD_SAFE_MARGIN := 0.15
+# R-38: los organismos viven en el 64% central del mundo para no quedar
+# pegados a los bordes de la pantalla en Macro. El margen es por lado y deja
+# lugar para el tamaño de dibujo de los organismos más grandes.
+const WORLD_SAFE_MARGIN := 0.18
 const MIN_ORG_DISTANCE := 350.0
 const DRIFT_MAX_SPEED := 6.0
 const MACRO_ORG_SCALE := 0.3

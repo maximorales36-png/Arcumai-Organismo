@@ -285,6 +285,12 @@ Con B2 mantenido (sembrando), presionar B4 cancela la siembra.
 - Hifas y puentes más gruesos: `EDGE_WIDTH` de 1.6 a 2.2 y `FILAMENT_WIDTH` de 1.8 a 2.4.
 - Se agrega T-27 para verificar que la siembra y la deriva se mantienen en el área central y respetan `MIN_ORG_DISTANCE`.
 
+**2026-11-13 (organismos y trazos más grandes)**
+- Los organismos se agrandan en Macro (`MACRO_DEBUG_SCALE` de 3.0 a 3.8) y en Micro (`MICRO_VIEW_SCALE` de 3.0 a 3.6). El tamaño aparente de Micro queda 20 % más grande; la cámara se ajusta sola.
+- Como el organismo más grande ocupa más mundo, `WORLD_SAFE_MARGIN` sube de 0.15 a 0.18 para que siga sin tocar los bordes.
+- Suben todos los trazos: hifas (`EDGE_WIDTH` 3.4), puentes (`FILAMENT_WIDTH` 3.6), anillo de selección, flechas de arrastre, aura, onda de disparo, anillo de siembra y radio de los ecos.
+- También crecen nodos, origen, cabeza del pulso y motas de flujo.
+
 ## 10. Fuera de alcance v1
 
 - Ciclo elástico (el ciclo dura lo que dicta la geometría).
