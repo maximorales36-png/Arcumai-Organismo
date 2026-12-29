@@ -43,6 +43,7 @@ theme_override_font_sizes/font_size = 28
 text = "beat: 0"
 
 [node name="ScaleLabel" type="Label" parent="Overlay" unique_id=1625941192]
+visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
 text = "tonalidad: —   color: —"

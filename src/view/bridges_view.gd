@@ -8,7 +8,7 @@ class_name BridgesView
 extends Node2D
 
 # Todo lo de acá es cosmético: se ajusta a ojo.
-const FILAMENT_WIDTH := 3.6
+const FILAMENT_WIDTH := 5	
 const FILAMENT_ALPHA := 0.34
 const FILAMENT_BOW := 0.05
 const FILAMENT_SEGMENTS := 18

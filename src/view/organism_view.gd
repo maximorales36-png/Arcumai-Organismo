@@ -12,10 +12,10 @@ extends Node2D
 # El suavizado de R-21 es visual: constante de tiempo de 80 ms.
 const SMOOTH_TIME := 0.08
 
-const NODE_RADIUS := 11.0
+const NODE_RADIUS := 13.0
 const ORIGIN_RADIUS := 14.0
 const ORIGIN_HALO := 2.4
-const EDGE_WIDTH := 3.4
+const EDGE_WIDTH := 5
 
 const HEAD_RADIUS := 6.0
 const HEAD_HALO := 2.4

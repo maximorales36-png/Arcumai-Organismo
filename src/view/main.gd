@@ -32,7 +32,7 @@ const MICRO_VIEW_SCALE := 3.6
 # Fracción del medio-pantalla que el organismo puede ocupar antes de que la
 # cámara retroceda. Con 0.8 el encuadre de siempre no cambia y la cámara solo
 # se aleja cuando un nodo se arrastra hasta el borde.
-const MICRO_FIT_MARGIN := 0.8
+const MICRO_FIT_MARGIN := 0.6
 # MACRO_ORG_SCALE (0.3) es la escala de dibujo de la especificación. Este
 # multiplicador cosmético mantiene legibles los nodos en la ventana de
 # desarrollo 1280x720; la calibración final depende de la resolución del
